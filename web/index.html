@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<title>Ρόδα είναι και γυρίζει</title>
+<meta name="claude:search" content="Παιχνίδι λέξεων για κινητό, στα ελληνικά και στα αγγλικά, τύπου «τροχός της τύχης». Γυρνάς έναν τρισδιάστατο τροχό 24 θέσεων, μαντεύεις γράμματα και βρίσκεις την κρυμμένη φράση, με φίλους στο ίδιο κινητό ή με bots σε 3 επίπεδα. Παρουσιάζει μια ζαλισμένη ρόδα σε γαλάζιο τηλεοπτικό πλατό. Greek and English word puzzle, spin the wheel, hangman-style party game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* τηλεοπτικό πλατό: γαλάζια πάνελ, άσπρες κολόνες, ασημένιος τροχός */
+:root{color-scheme:light;--blue:#1546b8;--deep:#0a2468;--night:#06153f;--gold:#ffc83d;--red:#e6332a;--ink:#0b1a45;--big:"Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:#fff;font:500 16px/1.4 "Sofia Sans",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button,input,select{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{cursor:default}
+#app{height:100%;max-width:500px;margin:auto;display:flex;flex-direction:column;position:relative;overflow:hidden;overflow:clip;background:#0a2468 url(img/studio.webp) 50% 0/cover}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">
+<style>
+header{background:linear-gradient(#06153fcc,#06153f00);display:flex;align-items:center;gap:4px;padding:4px 8px 0 14px}
+header b{flex:1;font:900 24px/1 var(--big)}
+header button{width:44px;height:44px;background:none;border-radius:50%;display:grid;place-items:center}
+header svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#pl{display:flex;gap:6px;padding:2px 10px 0}
+.p{flex:1;max-width:240px;margin:auto;display:grid;grid-template-columns:24px 1fr;column-gap:7px;align-items:center;background:linear-gradient(#0c2c7c,#071a50);border-radius:12px;padding:5px 7px 4px;border:2px solid #3c6fd8}
+.dot{display:block;width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 2px #fff}.p .dot{grid-row:span 2}
+.p i{font:500 14px/1.1 "Sofia Sans",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p strong{font:900 26px/1 var(--big);font-variant-numeric:tabular-nums}
+.p small{grid-column:1/3;font-size:13px;line-height:1.25;white-space:nowrap}
+.p div{grid-column:1/3;height:19px;display:flex;gap:3px;overflow:hidden}
+.p u{background:var(--gold);color:var(--ink);font:900 14px/1 var(--big);padding:3px 5px 0;border-radius:5px;text-decoration:none;white-space:nowrap}
+.p.on{background:linear-gradient(#fff,#d9e6ff);color:var(--ink);border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.p.up .dot{animation:hop .5s 3}.p.dn .dot{opacity:.45}
+@keyframes hop{50%{transform:translateY(-9px)}}
+.p s{display:inline-flex;gap:2px;margin-left:5px;text-decoration:none;vertical-align:1px}.p s b{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.3}.p s .l{opacity:1}
+@media(max-width:400px){.p{grid-template-columns:20px 1fr;column-gap:6px;padding-inline:6px}.p .dot{width:20px;height:20px}.p i{font-size:13px}.p s b{width:4px;height:4px}}
+</style>
+<header><b id="rnd"></b><button id="snd" aria-label="Ήχος"></button><button id="hlp" aria-label="Μενού και κανόνες"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
+<div id="pl"></div>
+<style>
+#bd{margin:8px 10px 0;border-radius:16px;padding:4px;background:linear-gradient(#ffe9a6,#e79a12 45%,#ffd968 60%,#a8640a);box-shadow:0 3px 0 #7a4503,0 12px 22px #020a2699}
+#in{background:linear-gradient(#071a50,#0d3390);border-radius:12px;padding:6px}
+#cells{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+#in{box-shadow:inset 0 3px 10px #020a26}
+#cells span{height:clamp(26px,4.6dvh,41px);border-radius:4px;background:linear-gradient(135deg,#1c4fc4 50%,#184499 50%);display:grid;place-items:center;font:900 clamp(23px,4.1dvh,35px)/1 var(--big);color:var(--ink)}
+#cells .c{background:linear-gradient(#fff,#dbe5f7);box-shadow:0 2px 0 #7f93bd,0 4px 5px #020a2680,inset 0 1px #fff}
+#cells .t{color:var(--red)}
+#cells .cur{box-shadow:inset 0 0 0 3px var(--red)}
+#cells .pop{animation:pop .7s}
+@keyframes pop{0%,45%{background:#39a0ff;color:#39a0ff}60%{background:#fff}}
+#cat{width:max-content;max-width:92%;margin:-2px auto 0;padding:7px 18px 5px;border-radius:0 0 12px 12px;background:linear-gradient(#e79a12,#ffd968);color:var(--ink);font:900 19px/1 var(--big);text-align:center}
+#cat:empty{visibility:hidden}
+#host{display:flex;align-items:center;gap:12px;padding:3px 12px 0 6px;min-height:84px;position:relative;z-index:2;margin-bottom:-14px}
+#face{flex:none;width:80px;height:94px;background:50%/contain no-repeat;filter:drop-shadow(0 5px 5px #020a2680);transform-origin:50% 90%;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+#face.hop{animation:hop2 .45s 3}@keyframes hop2{50%{transform:translateY(-12px) scale(1.06)}}
+#face.whirl{animation:whirl .9s linear infinite}@keyframes whirl{25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}
+#msg{flex:1;min-height:52px;padding:8px 14px;display:grid;place-items:center;text-align:center;font:700 21px/1.05 var(--big);background:#fff;color:var(--ink);border-radius:18px;position:relative;box-shadow:0 5px 10px #020a2666}
+#msg::before{content:"";position:absolute;left:-11px;top:50%;margin-top:-9px;border:9px solid #0000;border-right-color:#fff;border-left:0;border-right-width:12px}
+#host.off{visibility:hidden}
+@media(max-height:690px){#host{min-height:58px;margin-bottom:-6px}#face{width:52px;height:60px}#msg{font-size:19px;min-height:44px;padding:5px 10px}}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+<section id="bd"><div id="in"><div id="cells" role="img" aria-label="Κρυμμένη φράση"></div></div></section><div id="cat"></div>
+<div id="host"><div id="face"></div><div id="msg" aria-live="polite"></div></div>
+<style>
+#st{flex:1;position:relative;overflow:hidden;overflow:clip;}
+#wh,#bk,#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#disc{position:absolute;will-change:transform;backface-visibility:hidden}
+.dock{z-index:1;position:absolute;inset:auto 0 0;display:grid;gap:8px;padding:26px 10px 10px;background:linear-gradient(#06153f00,#06153fe0 60%)}
+#act{grid-template-columns:1fr 1.35fr 1fr}
+#bz{grid-auto-flow:column;grid-auto-columns:1fr}
+.b{min-height:54px;border-radius:14px;background:linear-gradient(#fff,#cfdcf7);color:var(--ink);font:900 23px/1 var(--big);box-shadow:0 4px #7f95c8;padding:4px 6px}
+.b:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.b.r{background:linear-gradient(#ff5a45,#d3211b);color:#fff;box-shadow:0 4px #86110d}
+.b:disabled{background:#223d84;color:#a9bbe6;box-shadow:none}
+.b small{display:block;font:700 15px/1.1 var(--big)}
+#bz .b{min-height:92px;color:#fff;border:4px solid #fff;border-radius:22px;box-shadow:0 5px #04102f}
+#bz .b:disabled{border-color:#4a65ab}
+.pan{z-index:3;position:absolute;inset:auto 0 0;background:linear-gradient(#0d2f86,#06153f);padding:10px 8px 12px;transform:translateY(105%);visibility:hidden;transition:transform .22s,visibility .22s;border-top:4px solid var(--gold)}
+.pan.up{transform:none;visibility:visible}
+#keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+#keys[style*='(9']{gap:4px}
+#keys button{height:clamp(44px,6.4dvh,56px);border-radius:9px;background:linear-gradient(#fff,#d3dff8);color:var(--ink);font:900 28px/1 var(--big);box-shadow:0 3px #7f95c8;padding:0}
+#keys .v{background:linear-gradient(#ffe08a,#ffbe2b);box-shadow:0 3px #a86c05}
+#keys button:disabled{background:#16337f;color:#6581c9;box-shadow:none}
+#keys button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+#ed{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:10px}
+#ed .b{min-height:48px}
+#ask{padding:14px 12px}#ask p{margin:0 0 12px;text-align:center;font:700 22px/1.1 var(--big)}#ask div{display:grid;gap:8px}
+#card{z-index:2;position:absolute;left:50%;top:clamp(34px,6dvh,58px);width:min(86%,340px);transform:translate(-50%,-130%) scale(.7);opacity:0;transition:transform .3s,opacity .2s;border-radius:16px;border:4px solid #fff;padding:12px 14px;text-align:center;box-shadow:0 8px #04102f80;pointer-events:none;color:#fff}
+#card.up{transform:translateX(-50%);opacity:1}
+#card b{display:block;font:900 32px/1 var(--big)}#card span{display:block;font:500 15px/1.25 "Sofia Sans",sans-serif;margin-top:5px}
+</style>
+<main id="st"><canvas id="gl" style="display:none"></canvas><canvas id="bk"></canvas><canvas id="disc"></canvas><canvas id="wh" aria-label="Τροχός"></canvas>
+<div id="act" class="dock"><button class="b" id="bV">Φωνήεν<small>κοστίζει 100 €</small></button><button class="b r" id="bS">Γύρνα!</button><button class="b" id="bL">Το βρήκα</button></div>
+<div id="bz" class="dock"></div>
+<div id="card"></div>
+<div id="kb" class="pan"><div id="keys"></div><div id="ed"><button class="b" id="eX">Άκυρο</button><button class="b" id="eB">Σβήσε</button><button class="b r" id="eO">Αυτό είναι!</button></div></div>
+<div id="ask" class="pan"></div>
+</main>
+<style>
+#dl{position:absolute;inset:0;background:#06153fd9;display:none;align-items:safe center;padding:14px;overflow:auto;z-index:5}
+#dl.on{display:grid}#dl.home{background:#06153f40;align-items:safe end}
+#box{width:100%;background:#fff;color:var(--ink);border-radius:20px;padding:16px;border:4px solid var(--gold);user-select:text}
+#box h2{font:900 34px/1 var(--big);margin:0 0 10px;color:var(--blue)}
+#box p{margin:0 0 12px}#box ul{margin:0 0 14px;padding-left:20px}#box li{margin-bottom:6px}
+#box .b{width:100%;margin-top:10px}
+.seat select{padding:0 2px 0 6px}
+.seg{display:flex;gap:4px;background:#e2eafb;border-radius:12px;padding:4px;margin-bottom:4px}
+.seg button{flex:1;min-height:44px;border-radius:9px;background:none;font:700 19px/1 var(--big)}
+.seg [aria-pressed=true]{background:var(--blue);color:#fff}
+.seat{display:grid;grid-template-columns:48px 1fr 1.25fr;gap:6px;margin-bottom:7px;align-items:center}
+.seat button{height:48px;border-radius:12px;background:#e2eafb;display:grid;place-items:center}.seat .dot{width:28px;height:28px}
+.seat input,.seat select{width:100%;height:48px;border:2px solid #a9bbe6;border-radius:10px;background:#fff;padding:0 8px;font-size:16px}
+#box .hint{font-size:14px;margin:2px 0 10px}
+.ph{font:900 27px/1.1 var(--big)}
+.row{display:flex;justify-content:space-between;font:700 23px/1 var(--big);padding:10px 0;border-top:2px solid #d3dff8}
+.lg{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;margin-bottom:9px;font-size:15px;line-height:1.25}
+.lg b{border-radius:8px;padding:8px 4px 6px;text-align:center;font:900 17px/1 var(--big);color:#fff;box-shadow:inset 0 0 0 1px #0003}
+.env{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.env button{background:none;padding:0}.env svg{width:100%;display:block}
+.cf{position:absolute;top:-20px;width:10px;height:16px;z-index:6;pointer-events:none;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(800deg)}}
+</style>
+<div id="dl"><div id="box" role="dialog"></div></div>
+</div>
+<script src="three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let LN='el',AB,VW,FREQ,POOL,INFO,GIFTS,NM,GIVEN;const tr=(e,n)=>LN==='en'?n:e,isV=c=>VW.includes(c);
+const COST=100,LOW=45;
+// Φράσεις: πρόσθεσε ελεύθερα στο τέλος (λέξεις ως 12 γράμματα, χωρίς σημεία στίξης)
+const DATA={
+'Παροιμία':['Όποιος βιάζεται σκοντάφτει','Κάλλιο αργά παρά ποτέ','Η πολλή δουλειά τρώει τον αφέντη','Φασούλι το φασούλι γεμίζει το σακούλι','Το μήλο κάτω από τη μηλιά θα πέσει','Ό τι λάμπει δεν είναι χρυσός','Η καλή μέρα από το πρωί φαίνεται','Μάτια που δεν βλέπονται','Όπου λαλούν πολλοί κοκόροι','Η γλώσσα κόκαλα δεν έχει','Στου κουφού την πόρτα όσο θέλεις βρόντα','Κάνε το καλό και ρίξ το στο γιαλό','Δώσε θάρρος στον χωριάτη','Όταν λείπει η γάτα χορεύουν τα ποντίκια','Ο πνιγμένος από τα μαλλιά του πιάνεται','Όποιος σκάβει τον λάκκο του άλλου','Η ισχύς εν τη ενώσει','Παν μέτρον άριστον','Η αρχή είναι το ήμισυ του παντός','Αγάλι αγάλι γίνεται η αγουρίδα μέλι','Τα πολλά λόγια είναι φτώχεια','Ο λύκος κι αν εγέρασε'],
+'Έκφραση':['Έφαγα τον κόσμο να σε βρω','Πιάσε το αυγό και κούρευτο','Μου έφυγε το καφάσι','Κάνει την πάπια','Πνίγεται σε μια κουταλιά νερό','Έβγαλε την μπέμπελη','Τρώει τα νύχια του για καβγά','Χτύπα ξύλο','Έγινε της τρελής','Έγινε καπνός','Κοιμάται όρθιος','Τα έκανε θάλασσα','Έχασε τα αυγά και τα πασχάλια','Του έψησε το ψάρι στα χείλη','Πήρε τα βουνά','Ζει στον κόσμο του','Μπήκε το νερό στο αυλάκι','Κάθεται σε αναμμένα κάρβουνα','Για ψύλλου πήδημα','Με το νι και με το σίγμα','Αλλάξαμε τα φώτα','Κόβει το μάτι του'],
+'Φαγητό':['Παστίτσιο με μπεσαμέλ','Γεμιστά με πατάτες στον φούρνο','Σουβλάκι με πίτα απ όλα','Χωριάτικη σαλάτα με φέτα','Μπακλαβάς με σιρόπι','Μπακαλιάρος σκορδαλιά','Φασολάδα με ελιές','Χταπόδι στα κάρβουνα','Σπανακόπιτα της γιαγιάς','Κεφτεδάκια με πατάτες τηγανητές','Λουκουμάδες με μέλι και κανέλα','Αρνί στη σούβλα','Κολοκυθάκια τηγανητά με τζατζίκι','Γιουβαρλάκια αυγολέμονο','Μελομακάρονα και κουραμπιέδες','Μπουγάτσα με κρέμα','Στιφάδο με κρεμμυδάκια','Φάβα Σαντορίνης'],
+'Τόπος στην Ελλάδα':['Λευκός Πύργος Θεσσαλονίκης','Φαράγγι της Σαμαριάς','Παλάτι της Κνωσού','Λίμνη των Ιωαννίνων','Μετέωρα Καλαμπάκας','Γέφυρα Ρίου Αντιρρίου','Διώρυγα της Κορίνθου','Αρχαίο Θέατρο Επιδαύρου','Παλιά πόλη της Ρόδου','Ναυάγιο Ζακύνθου','Κάστρο της Μονεμβασιάς','Ακρόπολη Αθηνών','Μαντείο των Δελφών','Εθνικός Κήπος','Σπήλαιο του Δυρού','Ναός του Ποσειδώνα στο Σούνιο','Λιμάνι του Πειραιά','Παλαμήδι Ναυπλίου'],
+'Μύθοι και θεοί':['Ο Δούρειος Ίππος','Ο μίτος της Αριάδνης','Οι δώδεκα άθλοι του Ηρακλή','Το κουτί της Πανδώρας','Η αχίλλειος πτέρνα','Τα φτερά του Ικάρου','Η Αργοναυτική εκστρατεία','Το χρυσόμαλλο δέρας','Ο Οδυσσέας και οι Σειρήνες','Ο Κύκλωπας Πολύφημος','Το μήλο της Έριδος','Ο Θησέας και ο Μινώταυρος','Η τρίαινα του Ποσειδώνα','Η Λερναία Ύδρα'],
+'Επάγγελμα':['Οδηγός λεωφορείου','Δάσκαλος δημοτικού','Αρχιτέκτονας','Πυροσβέστης','Φούρναρης της γειτονιάς','Καπετάνιος σε πλοίο','Διαιτητής ποδοσφαίρου','Ψαράς με καΐκι','Ηλεκτρολόγος','Κομμώτρια','Σχεδιαστής παιχνιδιών','Μάγειρας σε ταβέρνα','Ταχυδρόμος','Αεροσυνοδός'],
+'Πράγμα στο σπίτι':['Πλυντήριο πιάτων','Τηλεόραση στο σαλόνι','Ηλεκτρική σκούπα','Μπρίκι του καφέ','Καθρέφτης του μπάνιου','Κουρτίνα του σαλονιού','Σίδερο ατμού','Μαξιλάρι του καναπέ','Φορτιστής κινητού','Κουτάλα και κατσαρόλα','Ομπρέλα στην είσοδο','Ξυπνητήρι στο κομοδίνο'],
+'Τι κάνουμε':['Παίζουμε τάβλι στο καφενείο','Κολυμπάμε στη θάλασσα','Στολίζουμε το δέντρο','Πίνουμε φραπέ στην παραλία','Βάφουμε κόκκινα αυγά','Βλέπουμε ταινία με ποπκόρν','Πετάμε χαρταετό','Κόβουμε τη βασιλόπιτα','Ψάχνουμε να παρκάρουμε','Χορεύουμε συρτάκι','Μαζεύουμε ελιές','Λέμε τα κάλαντα'],
+'Ελληνική ταινία':['Λατέρνα φτώχεια και φιλότιμο','Η χαρτοπαίχτρα','Ο ατσίδας','Το ξύλο βγήκε από τον Παράδεισο','Η δε γυνή να φοβήται τον άνδρα','Της κακομοίρας','Οι Γερμανοί ξανάρχονται','Ένας ήρως με παντούφλες','Μια τρελή τρελή οικογένεια','Ο Ηλίας του δεκάτου έκτου'],
+'Αντίθετα':['Πάνω και κάτω','Ζεστό και κρύο','Μέρα και νύχτα','Γρήγορα και αργά','Ακριβό και φτηνό','Ανοίγω και κλείνω','Χαρά και λύπη','Αρχή και τέλος','Χειμώνας και καλοκαίρι','Άσπρο και μαύρο','Αγοράζω και πουλάω','Θυμάμαι και ξεχνάω'],
+'Πάνε πακέτο':['Αλάτι και πιπέρι','Λάδι και ξίδι','Καφές και κουλουράκι','Βροχή και ομπρέλα','Κλειδί και κλειδαριά','Χαρτί και μολύβι','Μαχαίρι και πιρούνι','Ψωμί και τυρί','Βελόνα και κλωστή','Γάτα και ποντίκι','Σφυρί και καρφί','Ήλιος και θάλασσα']};
+const DATA_EN={
+'Proverb':['Better late than never','Every cloud has a silver lining','Actions speak louder than words','The early bird catches the worm','Curiosity killed the cat','Practice makes perfect','When in Rome do as the Romans do','A picture is worth a thousand words','Two heads are better than one','Honesty is the best policy','Look before you leap','Slow and steady wins the race','Where there is smoke there is fire','All that glitters is not gold','Too many cooks spoil the broth','You reap what you sow','Beggars cannot be choosers','Birds of a feather flock together','What goes around comes around','Rome was not built in a day','Easy come easy go','Fortune favors the bold'],
+'Expression':['Piece of cake','Break a leg','Hit the nail on the head','Raining cats and dogs','Spill the beans','Under the weather','Once in a blue moon','Cost an arm and a leg','Let the cat out of the bag','Bite the bullet','Back to the drawing board','Speak of the devil','The ball is in your court','Kill two birds with one stone','Burning the midnight oil','Head over heels','Call it a day','Cut to the chase','On cloud nine','Butterflies in my stomach','Barking up the wrong tree','Knock on wood'],
+'Food and drink':['Fish and chips','Chocolate chip cookies','Spaghetti and meatballs','Greek salad with feta','Scrambled eggs on toast','Strawberry cheesecake','Grilled cheese sandwich','Pancakes with maple syrup','Freshly squeezed orange juice','Pepperoni pizza','Chicken noodle soup','Mint chocolate ice cream','Iced coffee','Garlic bread','Roast beef with gravy','Apple pie','Moussaka','Hot chocolate with cream'],
+'Place':['The Eiffel Tower','Statue of Liberty','The Great Wall of China','Niagara Falls','The Grand Canyon','Sydney Opera House','Tower of London','The Pyramids of Giza','Mount Everest','The Acropolis of Athens','Golden Gate Bridge','The Amazon Rainforest','Leaning Tower of Pisa','Times Square','The Dead Sea','Buckingham Palace','Santorini','The North Pole'],
+'Myths and gods':['The Trojan Horse','The labors of Hercules','Achilles heel','The wings of Icarus','The Golden Fleece','Odysseus and the Sirens','Theseus and the Minotaur','Zeus and his thunderbolt','The winged horse Pegasus','Medusa','Poseidon and his trident','King Midas','The Oracle of Delphi','Mount Olympus'],
+'Job':['Bus driver','School teacher','Firefighter','Airline pilot','Video game designer','Lighthouse keeper','Taxi driver','Football referee','Wedding photographer','Dentist','Pastry chef','Police officer','Librarian','Train conductor'],
+'Around the house':['Washing machine','Remote control','Vacuum cleaner','Kitchen sink','Bathroom mirror','Coffee table','Alarm clock','Phone charger','Living room curtains','Frying pan','Umbrella stand','Laundry basket'],
+'What are we doing?':['Flying a kite','Baking a cake','Swimming in the sea','Walking the dog','Watching a scary movie','Decorating the tree','Looking for my keys','Building a sandcastle','Singing in the shower','Riding a bicycle','Waiting for the bus','Playing hide and seek'],
+'Animal':['Bottlenose dolphin','Golden retriever','Polar bear','Giant panda','Sea turtle','Hummingbird','Arctic fox','Praying mantis','Great white shark','Kangaroo'],
+'Opposites':['Up and down','Hot and cold','Day and night','Fast and slow','Open and shut','Buy and sell','Sweet and sour','Heads and tails','Lost and found','Laugh and cry','Summer and winter','Push and pull'],
+'They go together':['Salt and pepper','Peanut butter and jelly','Thunder and lightning','Needle and thread','Bread and butter','Knife and fork','Lock and key','Bacon and eggs','Cat and mouse','Hammer and nails','Pen and paper','Milk and cookies']};
+
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('trochos.'+k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem('trochos.'+k,JSON.stringify(v))}catch{}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=n=>Math.floor(Math.random()*n);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,eur=n=>n.toLocaleString(tr('el-GR','en-IE'))+' €';
+
+/* ---- οι λωρίδες του τροχού (t: πάνω στον τροχό, n: όνομα, d: τι κάνει) ---- */
+const mkInfo=()=>({
+B:{t:tr('ΧΡΕΟ|ΚΟΠΙΑ','BANK|RUPT'),n:tr('Χρεοκοπία','Bankrupt'),c:'#15151c',d:tr('Χάνεις τα λεφτά και τα δώρα του γύρου, και τη σειρά σου.','You lose this round’s money and gifts, and your turn.')},
+L:{t:tr('ΧΑΝΕΙΣ|ΣΕΙΡΑ','LOSE|A TURN'),n:tr('Χάνεις σειρά','Lose a turn'),c:'#f4f4f4',d:tr('Παίζει ο επόμενος. Τα λεφτά σου μένουν.','The next player goes. You keep your money.')},
+F:{t:'FREE|SPIN',n:'Free Spin',c:'#0fae6d',d:tr(`${LOW} € το γράμμα. Αν δεν υπάρχει, δεν χάνεις τη σειρά σου.`,`${LOW} € a letter. If it isn’t there, you keep your turn.`)},
+W:{t:tr('ΜΠΑΛΑ|ΝΤΕΡ','WILD|CARD'),n:tr('Μπαλαντέρ','Wild card'),c:'#d6127b',d:tr(`${LOW} € το γράμμα και παίρνεις τον μπαλαντέρ: ένα σύμφωνο παραπάνω στον τελικό.`,`${LOW} € a letter, and you get the wild card: one extra consonant in the final.`)},
+Q:{t:'?',n:tr('Ερωτηματικό','Mystery'),c:'#4b2bb0',d:tr(`${LOW} € το γράμμα. Μετά, αν θες, το γυρνάς: 500 € ή χρεοκοπία.`,`${LOW} € a letter. Then flip it if you dare: 500 € or bankrupt.`)},
+E:{t:'!',n:tr('Θαυμαστικό','Risk it'),c:'#c5281f',d:tr('Ρισκάρεις; Τζάκποτ (διπλά λεφτά και 500 € αν λύσεις) ή χρεοκοπία.','Feeling brave? Jackpot (double money plus 500 € if you solve) or bankrupt.')},
+H:{t:'−50%|',n:'−50%',c:'#6b7280',d:tr('Χάνεις τα μισά λεφτά του γύρου και τη σειρά σου.','You lose half of this round’s money and your turn.')},
+O:{t:'BONUS|2000',n:'Bonus 2000',c:'#b8860b',d:tr(`${LOW} € το γράμμα και 2.000 € παραπάνω αν λύσεις τον τελικό.`,`${LOW} € a letter, plus 2,000 € extra if you solve the final.`)},
+S:{t:tr('2η|ΕΥΚΑΙΡΙΑ','2ND|CHANCE'),n:tr('2η ευκαιρία','Second chance'),c:'#0b8fc4',d:tr(`${LOW} € το γράμμα και σε σώζει από ένα «Χάνεις σειρά».`,`${LOW} € a letter, and it saves you from one “Lose a turn”.`)},
+D:{t:tr('2|ΣΥΜΦΩΝΑ','2|LETTERS'),n:tr('Δύο σύμφωνα','Two consonants'),c:'#e0670c',d:tr(`Λες δύο σύμφωνα, ${LOW} € το γράμμα. Φτάνει να υπάρχει το ένα.`,`Call two consonants, ${LOW} € a letter. Only one has to be there.`)},
+V:{t:tr('ΔΩΡΕΑΝ|ΦΩΝΗΕΝ','FREE|VOWEL'),n:tr('Δωρεάν φωνήεν','Free vowel'),c:'#7cb518',d:tr('Λες ένα φωνήεν χωρίς να πληρώσεις. Αν δεν υπάρχει, χάνεις σειρά.','Call a vowel for free. If it isn’t there, you lose your turn.')},
+G:{t:tr('ΔΩΡΟ','GIFT'),n:tr('Δώρο','Gift'),c:'#a855d8',d:tr(`${LOW} € το γράμμα και ένα δώρο ως 600 €. Το κρατάς αν λύσεις τον γρίφο.`,`${LOW} € a letter and a gift worth up to 600 €. Solve the puzzle to keep it.`)},
+X:{t:'×2',n:'×2',c:'#f0409a',d:tr(`${LOW} € το γράμμα. Αν λύσεις τον γρίφο, τα λεφτά διπλασιάζονται.`,`${LOW} € a letter. Solve the puzzle and your money doubles.`)},
+P:{t:'EX|PRESS',n:'Express',c:'#1e2f8f',d:tr(`${LOW} € το γράμμα. Μπορείς να συνεχίσεις χωρίς τροχό, αλλά με ένα λάθος χρεοκοπείς.`,`${LOW} € a letter. You can keep going without spinning, but one mistake bankrupts you.`)},
+T:{t:tr('ΝΤΕ|ΤΕΚΤΙΒ','DETEC|TIVE'),n:tr('Ντετέκτιβ','Detective'),c:'#7a4a1e',d:tr('Σου ανοίγει ένα γράμμα και ξαναπαίζεις.','Reveals a letter for you, and you go again.')},
+K:{t:tr('ΦΠΤ|50%','STEAL|50%'),n:tr('ΦΠΤ 50%','Steal 50%'),c:'#0a7d57',d:tr(`${LOW} € το γράμμα. Αν λύσεις, παίρνεις τα μισά από το σύνολο ενός αντιπάλου.`,`${LOW} € a letter. If you solve, you take half of a rival’s total.`)},
+C:{t:tr('ΣΥΜΦ|+ΦΩΝ','CONS|+VOW'),n:tr('Σύμφωνο και φωνήεν','Consonant and vowel'),c:'#d18b00',d:tr(`Λες ένα σύμφωνο (${LOW} €) και ένα φωνήεν δωρεάν. Φτάνει να υπάρχει το ένα.`,`Call a consonant (${LOW} €) and a free vowel. Only one has to be there.`)},
+Z:{t:tr('ΧΡΕΟ|ΚΟΠΙΑ|PLUS','BANK|RUPT|PLUS'),n:tr('Χρεοκοπία Plus','Bankrupt Plus'),c:'#5c0010',d:tr('Χρεοκοπία που σου παίρνει και τον μπαλαντέρ.','A bankrupt that takes your wild card too.')},
+M:{t:tr('ΔΙΠΡΟ|ΣΩΠΟΣ','TWO|FACED'),n:tr('Διπρόσωπος','Two-faced'),c:'#374151',d:tr(`Ρισκάρεις; Τρία γράμματα στη σειρά με 100 € το ένα. Λάθος = χρεοκοπία.`,`Feeling brave? Three letters in a row at 100 € each. A mistake = bankrupt.`)}});
+// 24 θέσεις. Οι δύο χρεοκοπίες είναι απέναντι, το Express ανάμεσα στο 10 και το 20
+const BASE=['B',150,45,100,'F',200,75,'L',10,45,20,300,'B',100,50,250,'W',45,125,500,45,75,150,45];
+const SPEC=[{2:'Q',20:'Q',17:'H',8:'O',23:'V',14:'S'},{8:'G',17:'H',20:'X',2:'D',23:'V',14:'S'},{9:'P',20:'E',2:'D',17:'X',23:'V',14:'S'},{2:'T',20:'K',17:'C',8:'Z',9:'G',23:'V',14:'S'},{2:'M',20:'X',17:'D',9:'P',8:'E',23:'V',14:'S'}];
+const PLAN={3:[0,1,3],5:[0,1,2,3,4]};
+const mkGifts=()=>[[tr('Καφετιέρα','Coffee maker'),150],[tr('Ακουστικά','Headphones'),200],[tr('Ποδήλατο','Bicycle'),400],[tr('Σαββατοκύριακο για δύο','Weekend for two'),600],[tr('Σκούπα ρομπότ','Robot vacuum'),300],[tr('Ρολόι','Watch'),250],[tr('Τηλεόραση','TV'),500]];
+const ENV=[1000,1500,2000,3000,4000,'car'],CAR=10000;
+
+/* ---- ήχος ---- */
+let mute=load('mute',false),ac;
+const tone=(f,d=.12,type='triangle',v=.16,at=0,to)=>{if(mute||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const fx={tick:()=>tone(1500,.03,'square',.05),ding:i=>tone(880*1.06**i,.35,'sine',.2),bad:()=>tone(150,.4,'sawtooth',.12),bust:()=>tone(500,1,'sawtooth',.13,0,60),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.2,i*.13)),key:()=>tone(520,.05,'triangle',.08),spec:()=>[660,880,1320].forEach((f,i)=>tone(f,.18,'triangle',.16,i*.08)),buz:()=>tone(220,.25,'square',.1)};
+const buzz=p=>{try{if(!mute)navigator.vibrate?.(p)}catch{}};
+addEventListener('pointerdown',()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch{}},true);
+const drawSnd=()=>$('snd').innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>'+(mute?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 8.500a5 5 0 010 7M19.500 6a9 9 0 010 12"/>')+'</svg>';
+drawSnd();$('snd').onclick=()=>{mute=!mute;store('mute',mute);drawSnd()};
+
+/* ---- κουκίδες παικτών ---- */
+const PC=['#e6332a','#1fa34a','#f08a00','#8e3fb5','#e0468a','#12a3b8'];
+const dot=c=>`<span class="dot" style="background:${PC[c]}"></span>`;
+
+/* ---- τροχός ---- */
+const N=24,A=Math.PI*2/N,COL=['#e6332a','#ffc629','#1fa34a','#2b6fe0','#f47b20','#8e3fb5','#16a5b8','#ec4f96'],DARK=['#ffc629','#f4f4f4','#16a5b8','#7cb518'];
+let ring=BASE.slice(),G=null;
+function setRing(){ring=BASE.slice();if(G?.w!=null){const s=SPEC[G.w];for(const k in s)ring[k]=s[k];for(const k of G.off)ring[k]=LOW}build()}
+const shade=(h,f)=>'#'+[1,3,5].map(i=>Math.round(Math.max(0,Math.min(255,f<0?parseInt(h.substr(i,2),16)*(1+f):parseInt(h.substr(i,2),16)+(255-parseInt(h.substr(i,2),16))*f))).toString(16).padStart(2,'0')).join('');
+const cv=$('wh'),cx=cv.getContext('2d'),bk=$('bk'),dc=$('disc');
+// προοπτική: ο δίσκος γέρνει TILT, το μάτι είναι σε απόσταση EYE, ο δείκτης είναι μπροστά (γωνία 90°)
+const TILT=47*Math.PI/180,CT=Math.cos(TILT),ST=Math.sin(TILT);
+let R=0,EYE=900,X=0,Y=0,VW_=0,VH=0,dpr=1,rot=Math.PI/2-A*19.5,flap=0,spinning=false,glow=-1;
+const prj=(x,y,z=0)=>{const d=y*ST+z*CT,k=EYE/(EYE-d);return[X+x*k,Y+(y*CT-z*ST)*k,k]};
+const circ=(c,r,z=0,a0=0,a1=Math.PI*2,mv=true)=>{for(let i=0;i<=48;i++){const a=a0+(a1-a0)*i/48,p=prj(Math.cos(a)*r,Math.sin(a)*r,z);i||!mv?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}};
+const labels=(c,R,F)=>{for(let i=0;i<N;i++){const v=ring[i],sp=typeof v==='string',f=sp?INFO[v].c:COL[i%8];c.save();c.rotate(i*A);
+  c.rotate(A/2-Math.PI/2);c.textAlign='center';c.textBaseline='middle';const dk=DARK.includes(f),t=sp?INFO[v].t:String(v);
+  const put=(x,y,z,sy=1)=>{c.save();c.translate(0,y);c.scale(1,sy);c.font=F(z);const w=c.measureText(x).width,m=2*y*Math.tan(A/2)*.86;if(w>m)c.scale(m/w,m/w>.8?1:Math.max(.8,m/w));if(!dk){c.fillStyle='#0006';c.fillText(x,1,1.5)}c.fillStyle=dk?'#0b1a45':'#fff';c.fillText(x,0,0);c.restore()};
+  if(t.includes('|')){const L=t.split('|').filter(Boolean),z=R*.145;L.forEach((x,k)=>put(x,R*.86-(L.length-1-k)*z*1.3,z,1.35))}
+  else if(t.length<3&&sp)put(t,R*.77,R*.24,1.3);
+  else{const n=t.length,z=n<=3?R*.19:Math.min(R*.15,R*.62/n),h=n<=3?z*.86:z*.82;[...t].forEach((x,k)=>put(x,R*.9-z*.4-(n-1-k)*h,z,1.12))}
+  c.restore()}};
+
+/* ---- πραγματικός 3D τροχός (three.js). Αν δεν υπάρχει WebGL μένει ο απλός ---- */
+let T3=null;
+function make3D(){if(!window.THREE)return null;const T=THREE,cvs=$('gl');let ren;try{ren=new T.WebGLRenderer({canvas:cvs,alpha:true,antialias:true})}catch{return null}
+ ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.NoToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+ const sc=new T.Scene,cam=new T.PerspectiveCamera(26,1,.1,60),M=(c,o={})=>new T.MeshPhysicalMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:.32,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:.32,...o});
+ // περιβάλλον για αντανακλάσεις: γαλάζιο δωμάτιο με άσπρες φωτεινές λωρίδες
+ const en=new T.Scene;en.add(new T.Mesh(new T.BoxGeometry(20,12,20),new T.MeshBasicMaterial({color:0x16336e,side:T.BackSide})));for(let i=0;i<8;i++){const a=i*Math.PI/4,m=new T.Mesh(new T.BoxGeometry(1.1,9,.1),new T.MeshBasicMaterial({color:new T.Color(2.6,2.6,2.7)}));m.position.set(Math.sin(a)*8,0,-Math.cos(a)*8);m.rotation.y=-a;en.add(m)}const tl=new T.Mesh(new T.BoxGeometry(5,.1,3),new T.MeshBasicMaterial({color:new T.Color(4,4,4)}));tl.position.set(0,5.8,-2);en.add(tl);
+ const pm=new T.PMREMGenerator(ren);sc.environment=pm.fromScene(en,.03).texture;
+ const key=new T.DirectionalLight(0xfffaf0,1.02);key.position.set(-2.2,5,2.6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-1.6,right:1.6,top:1.6,bottom:-1.6,near:1,far:12});key.shadow.bias=-.0006;key.shadow.normalBias=.01;key.shadow.radius=3;sc.add(key,new T.AmbientLight(0xe8eeff,.30));
+ const base=new T.Group,wh=new T.Group;sc.add(base,wh);
+ const chrome=M('#e9eff8',{metalness:1,roughness:.2,envMapIntensity:1.15}),white=M('#ffffff',{roughness:.25});
+ // βάση και χείλος
+ const lat=(p,m,g)=>{const o=new T.Mesh(new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),128),m);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ lat([[0,-.05],[1.0,-.05],[1.015,.03],[1.03,.045],[1.075,.045],[1.10,.03],[1.11,0],[1.11,-.05]],white,wh);
+ lat([[1.10,-.05],[1.125,-.07],[1.125,-.2],[1.08,-.23],[.8,-.3],[0,-.3]],chrome,base);
+ const led=new T.InstancedMesh(new T.SphereGeometry(.018,12,8),new T.MeshBasicMaterial({color:0xffffff}),64),mx=new T.Matrix4;for(let i=0;i<64;i++){const a=i*Math.PI/32;mx.makeTranslation(Math.cos(a)*1.127,-.135,Math.sin(a)*1.127);led.setMatrixAt(i,mx);led.setColorAt(i,new T.Color(1,1,1))}base.add(led);
+ const sh=new T.Mesh(new T.CircleGeometry(1.75,64),new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;void main(){float d=length(v)*2.;gl_FragColor=vec4(0.,.02,.12,.75*smoothstep(1.,.6,d));}'}));sh.rotation.x=-Math.PI/2;sh.position.y=-.34;base.add(sh);
+ // λωρίδες
+ const g0=.006,shp=new T.Shape,pt=(r,a)=>[r*Math.cos(a),-r*Math.sin(a)],r0=.27,r1=.985;shp.moveTo(...pt(r0,g0*3));for(let k=0;k<=8;k++)shp.lineTo(...pt(r1,g0+(A-2*g0)*k/8));for(let k=3;k>=0;k--)shp.lineTo(...pt(r0,g0*3+(A-6*g0)*k/3));
+ const wg=new T.ExtrudeGeometry(shp,{depth:.045,bevelEnabled:true,bevelSize:.008,bevelThickness:.014,bevelSegments:3,curveSegments:6});wg.rotateX(-Math.PI/2);
+ const ws=[];for(let i=0;i<N;i++){const m=new T.Mesh(wg,M('#fff'));m.rotation.y=-i*A;m.receiveShadow=m.castShadow=true;wh.add(m);ws.push(m)}
+ const tx=document.createElement('canvas');tx.width=tx.height=2048;const tex=new T.CanvasTexture(tx);tex.encoding=T.sRGBEncoding;tex.anisotropy=ren.capabilities.getMaxAnisotropy();
+ const lab=new T.Mesh(new T.CircleGeometry(1,96),new T.MeshStandardMaterial({map:tex,transparent:true,roughness:.4,polygonOffset:true,polygonOffsetFactor:-2,envMapIntensity:.15}));lab.rotation.x=-Math.PI/2;lab.position.y=.0605;lab.receiveShadow=true;wh.add(lab);
+ // μπλε κέντρο
+ lat([[.285,.02],[.285,.075],[.27,.095],[.25,.095],[.24,.08]],chrome,wh);lat([[.245,.07],[.235,.105],[.19,.135],[.1,.155],[0,.16]],M('#0d49d6',{roughness:.15,envMapIntensity:.6}),wh);lat([[.155,.135],[.15,.155],[.13,.158],[.125,.145]],chrome,wh);
+ // 72 καρφιά
+ const pg=new T.CylinderGeometry(.0115,.0135,.13,12);pg.translate(0,.065,0);const pc=new T.SphereGeometry(.0125,12,8);const p1=new T.InstancedMesh(pg,chrome,72),p2=new T.InstancedMesh(pc,chrome,72);for(let i=0;i<72;i++){const a=i*A/3;mx.makeTranslation(Math.cos(a)*1.05,.04,Math.sin(a)*1.05);p1.setMatrixAt(i,mx);mx.makeTranslation(Math.cos(a)*1.05,.17,Math.sin(a)*1.05);p2.setMatrixAt(i,mx)}p1.castShadow=true;wh.add(p1,p2);
+ // δείκτης
+ const ar=(k)=>{const s=new T.Shape;[[0,.21],[.105,.05],[.055,.05],[.055,-.13],[-.055,-.13],[-.055,.05],[-.105,.05]].forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x*k,(y-.03)*k+.03));const g=new T.ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelSize:.016,bevelThickness:.018,bevelSegments:4});return g};
+ const pr=new T.Group,pa=new T.Mesh(ar(1),M('#e6332a')),pb=new T.Mesh(ar(1.28),white);pb.position.z=-.035;pa.castShadow=pb.castShadow=true;pr.add(pa,pb);pr.rotation.x=-.95;pr.position.set(0,.10,1.30);const pv=new T.Group;pv.add(pr);sc.add(pv);
+ const F=z=>`900 ${z}px "Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif`;
+ return{build(){const W=$('st').clientWidth,H=$('st').clientHeight;ren.setPixelRatio(Math.min(devicePixelRatio||1,2.5));ren.setSize(W,H,false);cam.aspect=W/H;
+  ring.forEach((v,i)=>ws[i].material.color.set(typeof v==='string'?INFO[v].c:COL[i%8]).convertSRGBToLinear());
+  const c=tx.getContext('2d'),R=1024;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,2048,2048);c.translate(R,R);labels(c,R,F);tex.needsUpdate=true;
+  // κάμερα: χωράει ο τροχός στο πλάτος και πάνω από τα κουμπιά
+  const el=48*Math.PI/180,free=H-(H>330?80:30);const box=()=>{cam.updateMatrixWorld();let x=0,t=9e9,b=-9e9;for(let i=0;i<40;i++){const a=i*Math.PI/20;for(const[r,y]of[[1.12,-.2],[1.06,.17]]){const p=new T.Vector3(Math.cos(a)*r,y,Math.sin(a)*r).project(cam);x=Math.max(x,Math.abs(p.x));t=Math.min(t,(1-p.y)*H/2);b=Math.max(b,(1-p.y)*H/2)}}return[x,t,b]};
+  cam.clearViewOffset();let d=6;for(let k=0;k<14;k++){cam.position.set(0,Math.sin(el)*d,Math.cos(el)*d);cam.lookAt(0,0,0);cam.updateProjectionMatrix();const[x,t,b]=box();d*=Math.max(x/.985,(b-t)/(free*.97))}cam.position.set(0,Math.sin(el)*d,Math.cos(el)*d);cam.updateProjectionMatrix();const[,t,b]=box();cam.setViewOffset(W,H,0,(t+b)/2-(free*.5+6),W,H);this.draw()},
+ draw(){wh.rotation.y=-rot;ws.forEach((m,i)=>{const on=i===glow;m.material.emissive.copy(m.material.color).lerp(WHT,.18).multiplyScalar(on?.6:0)});pr.rotation.z=flap*1.1;pa.material.color.set(G?.pl?.[G.cur]?PC[G.pl[G.cur].c]:PC[0]).convertSRGBToLinear();
+  const ph=Math.floor(rot*12);for(let i=0;i<64;i++)led.setColorAt(i,spinning?((i+ph)%4===0?C1:C2):(i%2?C1:C3));led.instanceColor.needsUpdate=true;ren.render(sc,cam)},
+ ang(e){const b=cv.getBoundingClientRect(),v=new T.Vector3((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2,.5).unproject(cam).sub(cam.position).normalize(),k=(.06-cam.position.y)/v.y;return Math.atan2(cam.position.z+v.z*k,cam.position.x+v.x*k)}}}
+const WHT=window.THREE&&new THREE.Color(1,1,1),C1=window.THREE&&new THREE.Color(1,1,1),C2=window.THREE&&new THREE.Color(.02,.1,.5),C3=window.THREE&&new THREE.Color(.1,.55,1);
+function build(){if(T3)return T3.build();const b=$('st').getBoundingClientRect();if(!b.width)return;dpr=Math.min(devicePixelRatio||1,3);VW_=b.width;VH=b.height;for(const c of[cv,bk]){c.width=VW_*dpr;c.height=VH*dpr}
+ const free=VH-(VH>330?92:40);R=Math.max(110,Math.min(VW_*.47,free/1.62));EYE=R*4.4;X=VW_/2;Y=0;const top=prj(0,-R*1.06,R*.12)[1],bot=prj(0,R*1.06)[1];Y=Math.max(8-top,(free-(bot-top))*.45-top);
+ const q=Math.min(2*dpr,2048/(R*2));dc.width=dc.height=Math.ceil(R*2*q);Object.assign(dc.style,{width:R*2+'px',height:R*2+'px',left:X-R+'px',top:Y-R+'px'});const c=dc.getContext('2d');c.scale(q,q);c.translate(R,R);
+ const F2=z=>`900 ${z}px "Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif`;
+ for(let i=0;i<N;i++){const v=ring[i],sp=typeof v==='string',f=sp?INFO[v].c:COL[i%8];
+  c.save();c.rotate(i*A);c.beginPath();c.moveTo(0,0);c.arc(0,0,R,0,A);c.closePath();const g=c.createRadialGradient(0,0,R*.3,0,0,R);g.addColorStop(0,shade(f,-.22));g.addColorStop(1,f);c.fillStyle=g;c.fill();
+  c.strokeStyle='#ffffffd0';c.lineWidth=1.6;c.beginPath();c.moveTo(0,0);c.lineTo(R,0);c.stroke();
+  c.restore()}
+ labels(c,R,F2);
+ // απλό μπλε κέντρο
+ const ringc=(r,f)=>{c.fillStyle=f;c.beginPath();c.arc(0,0,r,0,7);c.fill()};ringc(R*.3,'#dfe9f7');ringc(R*.282,'#0a3fa8');ringc(R*.215,'#1259d6');ringc(R*.15,'#0a3fa8');ringc(R*.085,'#1c6bf0');
+ // πίσω στρώμα: σκιά, πλαϊνό, χείλος
+ const k=bk.getContext('2d');k.setTransform(dpr,0,0,dpr,0,0);k.clearRect(0,0,VW_,VH);k.fillStyle='#04102f66';k.beginPath();circ(k,R*1.1,-R*.2);k.fill();
+ let g=k.createLinearGradient(X-R,0,X+R,0);[[0,'#7d8ea8'],[.2,'#e8eef7'],[.5,'#aebbd0'],[.8,'#f3f7fc'],[1,'#7d8ea8']].forEach(a=>g.addColorStop(...a));k.fillStyle=g;for(let z=-R*.13;z<0;z+=1){k.beginPath();circ(k,R*1.06,z);k.fill()}
+ g=k.createLinearGradient(0,Y-R,0,Y+R);g.addColorStop(0,'#c4d0e2');g.addColorStop(1,'#ffffff');k.fillStyle=g;k.beginPath();circ(k,R*1.06);k.fill();k.strokeStyle='#8fa1bd';k.lineWidth=1;k.stroke();draw()}
+const mod=(a,b)=>((a%b)+b)%b,local=()=>mod(Math.PI/2-rot,Math.PI*2),at=()=>Math.floor(local()/A)%N;
+function draw(){if(T3)return T3.draw();if(!R)return;dc.style.transform=`perspective(${EYE}px) rotateX(${TILT}rad) rotateZ(${rot}rad)`;
+ const c=cx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,VW_,VH);
+ if(glow>=0){const a=rot+glow*A;c.beginPath();circ(c,R*.31,0,a,a+A);circ(c,R*.995,0,a+A,a,false);c.closePath();c.strokeStyle='#fff';c.lineWidth=5;c.stroke()}
+ // γυαλάδα
+ const s=c.createLinearGradient(0,Y-R*CT,0,Y);s.addColorStop(0,'#ffffff40');s.addColorStop(1,'#ffffff00');c.fillStyle=s;c.beginPath();circ(c,R,0,Math.PI,Math.PI*2);c.fill();
+ // 72 καρφιά, τα πίσω πρώτα
+ const P=[];for(let i=0;i<72;i++){const a=rot+i*A/3,y=Math.sin(a);P.push([y,Math.cos(a),i%3])}P.sort((a,b)=>a[0]-b[0]);c.lineCap='round';
+ for(const[y,x,m]of P){const a=prj(x*R*1.03,y*R*1.03),b=prj(x*R*1.03,y*R*1.03,R*.115),w=R*.02*a[2];c.strokeStyle='#5d6c86';c.lineWidth=w+1.2;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.strokeStyle='#e9eff8';c.lineWidth=w*.62;c.beginPath();c.moveTo(a[0]-w*.12,a[1]);c.lineTo(b[0]-w*.12,b[1]);c.stroke()}
+ // δείκτης στο χρώμα του παίκτη
+ const p=prj(0,R*1.06),col=G?.pl?.[G.cur]?PC[G.pl[G.cur].c]:PC[0];c.save();c.translate(p[0],p[1]+R*.23);c.rotate(-flap);c.lineJoin='round';const w=R*.115,h=R*.36;c.beginPath();c.moveTo(0,-h);c.lineTo(w,-h*.3);c.lineTo(w*.62,-h*.3);c.lineTo(w*.62,0);c.lineTo(-w*.62,0);c.lineTo(-w*.62,-h*.3);c.lineTo(-w,-h*.3);c.closePath();c.fillStyle='#04102f80';c.save();c.translate(3,4);c.fill();c.restore();c.fillStyle=col;c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();c.restore()}
+try{T3=make3D()}catch(e){T3=null}if(T3){$('gl').style.display='';for(const k of['bk','disc','wh'])$(k).style.opacity=0}
+new ResizeObserver(build).observe($('st'));document.fonts?.load('900 30px "Sofia Sans Extra Condensed"','ΑΩ5').then(build,()=>{});
+function spin(v){return new Promise(done=>{const dir=v<0?-1:1,r0=rot;spinning=true;glow=-1;
+ let D=(2.3+Math.random()*1.7+Math.min(Math.abs(v),18)*.09)*Math.PI*2,end=r0+dir*D;
+ const f=mod(Math.PI/2-end,A)/A;if(f<.12)end-=(.12-f)*A;if(f>.88)end+=(f-.88)*A;
+ const T=calm?900:3800+Math.random()*900,t0=performance.now();let last=at();
+ const step=n=>{const k=Math.max(0,Math.min(1,(n-t0)/T));rot=r0+(end-r0)*(1-(1-k)**3);const a=at();if(a!==last){last=a;fx.tick();if(k>.6)buzz(6);flap=dir*.3}else flap*=.8;
+  if(k<1){draw();requestAnimationFrame(step)}else{flap=0;spinning=false;glow=at();draw();done(at())}};requestAnimationFrame(step)})}
+let drag=null,dq=0;const ang=e=>{if(T3)return T3.ang(e);const b=cv.getBoundingClientRect();const sy=e.clientY-b.top-Y,sx=e.clientX-b.left-X,y=sy*EYE/(CT*EYE+sy*ST);return Math.atan2(y,sx*(EYE-y*ST)/EYE)};
+cv.onpointerdown=e=>{if(!canSpin())return;drag={a:ang(e),t:e.timeStamp,v:0};glow=-1;try{cv.setPointerCapture(e.pointerId)}catch{}};
+cv.onpointermove=e=>{if(!drag)return;const a=ang(e);let d=a-drag.a;if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;const dt=Math.max(1,e.timeStamp-drag.t),o=at();drag.v=drag.v*.5+d/dt*500;rot+=d;drag.a=a;drag.t=e.timeStamp;if(o!==at())fx.tick();if(!dq){dq=1;requestAnimationFrame(()=>{dq=0;if(!spinning)draw()})}};
+cv.onpointerup=cv.onpointercancel=e=>{if(!drag)return;const v=e.timeStamp-drag.t>120?0:drag.v;drag=null;if(e.type==='pointerup'&&Math.abs(v)>1.2)doSpin(v)};
+
+/* ---- πίνακας ---- */
+let cells=[],typed=[],mode='',mood=[0,0,0],busy=false;
+function layout(t){const ws=norm(t).split(' '),wrap=w=>{const r=[''];for(const x of ws){const l=r.length-1;if(!r[l])r[l]=x;else if(r[l].length+1+x.length<=w)r[l]+=' '+x;else r.push(x)}return r};
+ const L=norm(t).length,want=L<=12?1:L<=22?2:L<=33?3:4;let rows=wrap(12);for(let w=Math.max(...ws.map(x=>x.length));w<=12;w++){const r=wrap(w);if(r.length<=Math.max(want,rows.length)){rows=r;break}}
+ const top=Math.floor((4-rows.length)/2),out=[];rows.forEach((r,i)=>{const s=Math.floor((12-r.length)/2);[...r].forEach((ch,j)=>{if(ch!==' ')out.push({ch,p:(top+i)*12+s+j})})});return{out,n:rows.length}}
+const open=c=>c.o||G.used.includes(c.ch),hidden=()=>cells.filter(c=>!open(c));
+function board(pop){const m=new Map(cells.map(c=>[c.p,c])),h=mode==='solve'?hidden():[],cur=h[typed.length];let s='';
+ for(let i=0;i<48;i++){const c=m.get(i);if(!c){s+='<span></span>';continue}const k=h.indexOf(c),t=k>=0&&typed[k];s+=`<span class="c ${t?'t':''} ${c===cur?'cur':''} ${pop&&(c.ch===pop||c===pop)?'pop':''}">${open(c)?c.ch:t||''}</span>`}
+ $('cells').innerHTML=s}
+const say=t=>{$('msg').textContent=t;$('host').className=t?'':'off'};
+/* παρουσιαστής */
+const FACE={talk:'img/talk.webp',spin:'img/spin.webp',happy:'img/happy.webp',sad:'img/sad.webp',shock:'img/shock.webp',think:'img/think.webp'};const fc=(n,cl='')=>{const f=$('face');f.style.backgroundImage=`url(${FACE[n]})`;f.className='';void f.offsetWidth;f.className=cl};
+for(const k in FACE){const i=new Image;i.src=FACE[k]}
+const chips=p=>[[p.w,tr('Μπαλαντέρ','Wild card')],[p.s2,'2η'+(p.s2>1?'×'+p.s2:'')],[p.jack,tr('Τζάκποτ','Jackpot')],[p.x2&&!p.jack,'×2'],[p.gift,tr('Δώρο','Gift')],[p.steal!=null,tr('ΦΠΤ','Steal')],[p.b2,'+2000']].filter(x=>x[0]).map(x=>`<u>${x[1]}</u>`).join('');
+function players(){$('pl').innerHTML=G.pl.map((p,i)=>`<section class="p ${i===G.cur?'on':''} ${mood[i]>0?'up':mood[i]<0?'dn':''}">${dot(p.c)}<i>${esc(p.name)}${p.bot?`<s title="bot">${[0,1,2].map(k=>`<b class="${k<=p.lv?'l':''}"></b>`).join('')}</s>`:''}</i><strong>${eur(G.fin?p.bank:p.pts)}</strong><small>${G.fin?'':tr('Σύνολο ','Total ')+eur(p.bank)}</small><div>${chips(p)}</div></section>`).join('')}
+const left=v=>[...AB].filter(c=>isV(c)===v&&!G.used.includes(c));
+const me=()=>G.pl[G.cur],human=()=>G&&!me().bot;
+const hiddenCons=()=>hidden().some(c=>!isV(c.ch)),hiddenVow=()=>hidden().some(c=>isV(c.ch));
+const dlg=()=>$('dl').classList.contains('on');
+function canSpin(){return G&&!G.fin&&!G.ex&&human()&&mode==='act'&&!busy&&!spinning&&hiddenCons()&&!dlg()}
+function ui(){const a=mode==='act'&&human()&&!busy;$('act').style.display=G&&!G.fin&&!G.toss?'':'none';$('bz').style.display=G?.toss?'':'none';
+ $('bS').textContent=G?.ex?tr('Σύμφωνο','Consonant'):tr('Γύρνα!','Spin!');$('bS').disabled=!a||!hiddenCons();$('bV').disabled=!a||me().pts<COST||!hiddenVow();$('bL').disabled=!a;
+ if(G?.toss)$('bz').innerHTML=G.pl.map((p,i)=>p.bot?'':`<button class="b" data-z="${i}" style="background:${PC[p.c]}" ${mode!=='toss'||G.toss.out.includes(i)?'disabled':''}>${tr(`Το ξέρω!<small>`,`I know it!<small>`)}${esc(p.name)}</small></button>`).join('');
+ const k=['cons','vow','solve','pick'].includes(mode)&&human();$('kb').classList.toggle('up',!!k);if(k&&$('st').clientHeight<390)card();
+ $('ed').style.display=mode==='solve'||mode==='vow'&&!G.sp?'grid':'none';$('eB').style.display=$('eO').style.display=mode==='solve'?'':'none';$('eX').style.display=G?.fin||G?.toss?'none':'';$('ed').style.gridTemplateColumns=G?.fin||G?.toss?'1fr 1.4fr':'';
+ if(k){const full=mode==='solve'&&typed.length>=hidden().length;$('eO').disabled=!full;$('eB').disabled=!typed.length;
+ $('keys').innerHTML=[...AB].map(c=>{const u=G.used.includes(c);let d=u||full;if(mode==='cons')d=u||isV(c);if(mode==='vow')d=u||!isV(c);if(mode==='pick'){const n=G.picks.filter(isV).length;d=u||G.picks.includes(c)||(isV(c)?n>=1:G.picks.length-n>=G.nc)}return`<button data-k="${c}" class="${isV(c)?'v':''}" ${d?'disabled':''}>${c}</button>`}).join('')}}
+const refresh=pop=>{players();board(pop);ui();if(!spinning)draw()};
+const card=(k,v,col)=>{const c=$('card');if(!k)return c.className='';const i=k==='€'?{n:eur(v),d:tr('για κάθε φορά που υπάρχει το γράμμα','for every time the letter appears'),c:col}:INFO[k];c.style.background=`linear-gradient(${shade(i.c,.12)},${shade(i.c,-.3)})`;c.style.color=DARK.includes(i.c)?'#0b1a45':'#fff';c.innerHTML=`<b>${i.n}</b><span>${i.d}</span>`;c.className='up'};
+/* ερώτηση με κουμπιά: τα bots απαντούν μόνα τους με το bot() */
+function ask(q,opts,botPick){fc('think');if(!human()){return sleep(1100).then(()=>botPick())}mode='ask';ui();return new Promise(r=>{$('ask').innerHTML=`<p>${esc(q)}</p><div style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map((o,i)=>`<button class="b ${i?'':'r'}" data-a="${i}">${esc(o)}</button>`).join('')}</div>`;$('ask').classList.add('up');$('ask').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('ask').onclick=null;$('ask').classList.remove('up');mode='wait';fx.key();r(+b.dataset.a)}})}
+
+/* ---- ροή ---- */
+const alive=g=>G===g;let clk;
+function timer(sec,label,end){clearInterval(clk);const g=G,t=Date.now()+sec*1000;let last=sec+1;const f=()=>{if(!alive(g)||mode!=='solve')return clearInterval(clk);const s=Math.max(0,Math.ceil((t-Date.now())/1000));if(s<last){last=s;$('rnd').textContent=tr(`${label}: ${s} δευτ.`,`${label}: ${s} s`);if(s<=10)fx.tick()}if(!s){clearInterval(clk);end()}};f();clk=setInterval(f,200)}
+function phrase(short){let u=load('seen'+tr('','_en'),[]);const ok=i=>!short||norm(POOL[i].t).replace(/ /g,'').length<=16,all=POOL.map((x,i)=>i).filter(ok);let p=all.filter(i=>!u.includes(i));if(!p.length){u=u.filter(i=>!ok(i));p=all}const i=p[rnd(p.length)];store('seen'+tr('','_en'),[...u,i]);return i}
+function setPhrase(i){G.ph=i;cells=layout(POOL[i].t).out;$('cat').textContent=POOL[i].c}
+const clean=p=>Object.assign(p,{pts:0,x2:0,jack:0,gift:null,steal:null});
+function newGame(seats,len){G={ln:LN,pl:seats.map(s=>clean({...s,bank:0,w:0,s2:0,b2:0})),cur:0,start:rnd(seats.length),round:0,used:[],off:[],len,w:0,key:Date.now()};close();G.pl.length>1?toss():nextRound()}
+const title=()=>$('rnd').textContent=G.fin?tr('Τελικός','Final'):G.toss?tr('Γρήγορος γρίφος','Quick puzzle'):G.ex?'Express!':tr(`Γύρος ${G.round} από ${G.len}`,`Round ${G.round} of ${G.len}`);
+/* γρήγορος γρίφος: ανοίγουν γράμματα, όποιος προλάβει πατάει */
+async function toss(){fc('talk');const g=G,T=G.toss={out:[]};G.stage='toss';G.used=[];G.cur=-1;mood=[0,0,0];typed=[];busy=false;mode='toss';setPhrase(phrase(true));store('game2',G);G.cur=0;setRing();title();card();
+ const pl=()=>{const c=G.cur;G.cur=-1;players();G.cur=c};board();ui();pl();say(tr('Πάτα μόλις το βρεις! Αξίζει 100 €.','Tap as soon as you know it! Worth 100 €.'));
+ const need=G.pl.map(p=>p.bot?[.8,.62,.46][p.lv]+Math.random()*.22:9);await sleep(1500);
+ while(alive(g)&&g.toss===T){await sleep(1000);if(!alive(g)||g.toss!==T)return;if(mode!=='toss'||dlg())continue;
+  const h=hidden();if(!h.length||T.out.length>=G.pl.length){say(tr('Κανείς δεν το βρήκε.','Nobody got it.'));cells.forEach(c=>c.o=1);board();mode='wait';ui();await sleep(1800);if(alive(g))tossEnd(null);return}
+  const c=h[rnd(h.length)];c.o=1;fx.key();board(c);const fr=1-(h.length-1)/cells.length;
+  const b=G.pl.findIndex((p,i)=>p.bot&&!T.out.includes(i)&&fr>=need[i]);
+  if(b>=0){mode='wait';ui();G.cur=b;players();fx.buz();say(tr(`${me().name}: «Το ξέρω!»`,`${me().name}: “I know it!”`));await sleep(1300);if(!alive(g))return;if(Math.random()<[.7,.88,.97][me().lv])return tossWin();T.out.push(b);say(tr(`${me().name}: λάθος!`,`${me().name}: wrong!`));mood[b]=-1;fx.bad();players();await sleep(1300);if(!alive(g))return;mood[b]=0;pl();mode='toss';ui();say(tr('Συνεχίζουμε…','Carrying on…'))}}}
+$('bz').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||mode!=='toss')return;G.cur=+b.dataset.z;fx.buz();buzz(60);solve();say(tr(`${me().name}, γράψε τη φράση!`,`${me().name}, type the phrase!`));timer(25,tr('Γρήγορος γρίφος','Quick puzzle'),tossMiss)};
+async function tossMiss(){fc('sad');const g=G,i=G.cur;clearInterval(clk);fx.bad();buzz(150);G.toss.out.push(i);typed=[];mode='wait';mood[i]=-1;refresh();say(tr('Λάθος!','Wrong!'));await sleep(1300);if(!alive(g))return;mood[i]=0;title();mode='toss';G.cur=-1;players();G.cur=0;ui();board()}
+async function tossWin(){fc('happy','hop');const g=G;clearInterval(clk);mode='wait';typed=[];cells.forEach(c=>c.o=1);const i=G.cur;G.pl[i].bank+=100;mood[i]=1;refresh();fx.win();say(tr(`${G.pl[i].name}: +100 € και ξεκινάει τον γύρο.`,`${G.pl[i].name}: +100 € and starts the round.`));await sleep(2300);if(alive(g))tossEnd(i)}
+function tossEnd(i){if(i!=null)G.start=(i-G.round+G.pl.length*9)%G.pl.length;G.toss=null;nextRound()}
+function nextRound(){G.round++;G.w=PLAN[G.len][G.round-1];G.used=[];G.off=[];G.ex=G.sp=null;G.stage='round';G.pl.forEach(clean);G.cur=(G.start+G.round-1)%G.pl.length;mood=[0,0,0];typed=[];glow=-1;setPhrase(phrase());close();setRing();turn()}
+function turn(){fc(me().bot?'think':'talk');G.sp=null;store('game2',G);busy=false;typed=[];mode='act';card();title();refresh();
+ if(me().bot)return bot();
+ const many=G.pl.filter(p=>!p.bot).length>1,n=many?me().name+', ':'';
+ say(G.ex?n+tr('Express! Πες σύμφωνο ή λύσε. Με ένα λάθος χρεοκοπείς.','Express! Call a consonant or solve. One mistake and you’re bankrupt.'):!hiddenCons()?n+tr('έμειναν μόνο φωνήεντα. Βρες τη φράση!','only vowels left. Solve the phrase!'):many?tr(`${me().name}, σειρά σου. Γύρνα τον τροχό!`,`${me().name}, your turn. Spin the wheel!`):tr('Σειρά σου. Σύρε τον τροχό ή πάτα «Γύρνα!»','Your turn. Swipe the wheel or tap “Spin!”'))}
+async function next(){const g=G,i=G.cur;busy=true;mode='wait';mood[i]=-1;refresh();await sleep(1700);if(!alive(g))return;mood=[0,0,0];G.ex=null;G.cur=(i+1)%G.pl.length;turn()}
+function bust(plus){fc('shock','hop');const p=me();fx.bust();buzz([80,60,200]);clean(p);p.b2=0;if(plus)p.w=0;return next()}
+const miss=()=>{if(G.ex||G.sp?.risk){say(tr('Λάθος! Χρεοκοπία.','Wrong! Bankrupt.'));return bust()}return next()};
+const spent=i=>{G.off.push(i);const g=glow;setRing();glow=g;draw()};
+async function doSpin(v=12){if(busy||spinning)return;const g=G,p=me();busy=true;mode='spin';ui();say(tr('Γυρίζει…','Round and round…'));fc('spin','whirl');const i=await spin(v);if(!alive(g))return;const x=ring[i],who=p.bot?p.name+': ':'';
+ const sp=G.sp={k:typeof x==='string'?x:'',val:typeof x==='number'?x:LOW,i,n:0};mode='wait';
+ fc('talk');if(sp.k){card(sp.k);fx.spec();say(who+INFO[sp.k].n)}
+ switch(sp.k){
+  case'B':return bust();
+  case'Z':spent(i);return bust(true);
+  case'L':if(p.s2){p.s2--;mood[G.cur]=1;players();say(who+tr('η 2η ευκαιρία σώζει τη σειρά!','second chance saves the turn!'));await sleep(2000);if(!alive(g))return;mood[G.cur]=0;return turn()}fx.bad();buzz(150);fc('sad');return next();
+  case'H':p.pts=Math.round(p.pts/10)*5;fx.bad();fc('sad');return next();
+  case'T':{await sleep(1500);if(!alive(g))return;const h=hidden(),c=h[rnd(h.length)].ch;G.used.push(c);spent(i);fx.ding(4);refresh(c);say(tr(`Ο ντετέκτιβ ανοίγει το ${c}.`,`The detective reveals ${c}.`));await sleep(1600);if(alive(g))hidden().length?turn():won();return}
+  case'V':if(!hiddenVow()){say(tr('Δεν έμεινε φωνήεν. Ξαναγύρνα!','No vowels left. Spin again!'));await sleep(1500);if(alive(g))turn();return}sp.free=1;break;
+  case'E':{await sleep(p.bot?600:1200);if(!alive(g))return;const a=await ask(tr('Ρισκάρεις τα λεφτά του γύρου;','Risk this round’s money?'),[tr('Ρισκάρω','Risk it'),tr('Όχι','No')],()=>risky(p)?0:1);if(!alive(g))return;if(a===0){spent(i);say(tr('Ανοίγει…','Opening…'));await sleep(1300);if(!alive(g))return;if(rnd(2)){p.jack=1;mood[G.cur]=1;fx.win();players();say(tr('Τζάκποτ! Λύσε τον γρίφο για διπλά και 500 €.','Jackpot! Solve for double plus 500 €.'));await sleep(2200);if(!alive(g))return;mood[G.cur]=0;return turn()}say(tr('Χρεοκοπία!','Bankrupt!'));return bust()}break}
+  case'M':{await sleep(p.bot?600:1200);if(!alive(g))return;const a=await ask(tr('Τρία γράμματα στη σειρά;','Three letters in a row?'),[tr('Ρισκάρω','Risk it'),tr('Όχι','No')],()=>risky(p)&&p.lv>0&&hidden().length>4?0:1);if(!alive(g))return;if(a===0){sp.risk=3;sp.val=100}}}
+ if(!sp.k){fx.ding(0);card('€',sp.val,COL[i%8]);say(`${who}${eur(sp.val)} ${tr('το γράμμα','a letter')}.${p.bot?'':tr(' Διάλεξε σύμφωνο.',' Pick a consonant.')}`)}
+ await sleep(sp.k&&!p.bot?1700:p.bot?1200:500);if(alive(g))letter(sp.free)}
+/* ζητάει το επόμενο γράμμα */
+function letter(v){busy=false;const p=me();if(p.bot)return guess(pickBot(v));mode=v?'vow':'cons';if(G.sp?.k)say(v?tr('Διάλεξε φωνήεν.','Pick a vowel.'):G.sp.risk?tr(`Διάλεξε σύμφωνο. Μένουν ${G.sp.risk}.`,`Pick a consonant. ${G.sp.risk} to go.`):G.sp.k==='D'?(G.sp.n?tr('Διάλεξε το δεύτερο σύμφωνο.','Pick the second consonant.'):tr('Διάλεξε το πρώτο σύμφωνο.','Pick the first consonant.')):tr(`Διάλεξε σύμφωνο. ${eur(G.sp.val)} το γράμμα.`,`Pick a consonant. ${eur(G.sp.val)} a letter.`));ui()}
+async function guess(ch){if(busy||!ch)return;const g=G,p=me(),vow=isV(ch),sp=G.sp||{},k=sp.k,pay=vow&&!sp.free&&k!=='C';busy=true;mode='wait';const n=cells.filter(c=>c.ch===ch).length;G.used.push(ch);
+ let add=0;if(n){if(pay)p.pts-=COST;if(!vow){add=sp.val*n;p.pts+=add}mood[G.cur]=1;for(let i=0;i<Math.min(n,6);i++)setTimeout(()=>fx.ding(i*2),i*110)}else{fx.bad();buzz(120)}fc(n?'happy':'sad',n?'hop':'');
+ refresh(ch);say(n?`${n===1?tr('Ένα','One'):n} ${ch}!${add?` +${eur(add)}`:pay?` −${eur(COST)}`:''}`:tr(`Δεν υπάρχει ${ch}.`,`No ${ch}.`));await sleep(1300);if(!alive(g))return;mood[G.cur]=0;
+ if(!hidden().length)return won();
+ if(k==='D'||k==='C'){sp.n++;sp.hit=sp.hit||n;const more=sp.n<2&&(k==='D'?left(false).length:left(true).length);if(more){players();return letter(k==='C')}return sp.hit?turn():next()}
+ if(!n){if(k==='F'){say(tr('Free Spin: δεν χάνεις τη σειρά σου!','Free Spin: you keep your turn!'));await sleep(1300);if(alive(g))turn();return}return miss()}
+ if(sp.risk){if(--sp.risk&&hiddenCons()){players();return letter()}say(tr('Τα κατάφερες!','You did it!'));await sleep(1000);if(alive(g))turn();return}
+ const got=async t=>{mood[G.cur]=1;fx.spec();players();say(t);await sleep(1700);if(alive(g))mood[G.cur]=0};
+ switch(k){
+  case'W':p.w=1;spent(sp.i);await got(tr('Πήρες τον μπαλαντέρ για τον τελικό!','You got the wild card for the final!'));break;
+  case'S':p.s2++;await got(tr('Πήρες 2η ευκαιρία!','You got a second chance!'));break;
+  case'O':p.b2=1;spent(sp.i);await got(tr('Πήρες το Bonus 2000 για τον τελικό!','You got Bonus 2000 for the final!'));break;
+  case'X':p.x2=1;await got(tr('Λύσε τον γρίφο για διπλά λεφτά!','Solve the puzzle for double money!'));break;
+  case'G':p.gift=GIFTS[rnd(GIFTS.length)];spent(sp.i);await got(tr(`Δώρο: ${p.gift[0]}, ${eur(p.gift[1])}. Λύσε για να το κρατήσεις!`,`Gift: ${p.gift[0]}, ${eur(p.gift[1])}. Solve to keep it!`));break;
+  case'K':{const o=G.pl.map((x,i)=>i).filter(i=>i!==G.cur);if(!o.length)break;const a=o.length>1?await ask(tr('Από ποιον θα πάρεις τα μισά, αν λύσεις;','Whose half do you take if you solve?'),o.map(i=>`${G.pl[i].name} (${eur(G.pl[i].bank)})`),()=>G.pl[o[0]].bank>=G.pl[o[1]].bank?0:1):0;if(!alive(g))return;p.steal=o[a];spent(sp.i);await got(tr(`ΦΠΤ 50% στον παίκτη: ${G.pl[p.steal].name}`,`Steal 50% from ${G.pl[p.steal].name}`));break}
+  case'Q':{const a=await ask(tr('Γυρνάς το ερωτηματικό; 500 € ή χρεοκοπία','Flip the mystery? 500 € or bankrupt'),[tr('Το γυρνάω','Flip it'),tr('Όχι','No')],()=>risky(p)?0:1);if(!alive(g))return;if(a===0){spent(sp.i);say(tr('Ανοίγει…','Opening…'));await sleep(1300);if(!alive(g))return;if(rnd(2)){p.pts+=500;await got('+500 €!')}else{say(tr('Χρεοκοπία!','Bankrupt!'));return bust()}}break}
+  case'P':{const a=await ask(tr('Μπαίνεις στο Express;','Board the Express?'),[tr('Μπαίνω','I’m in'),tr('Όχι','No')],()=>p.lv===2&&hidden().length/cells.length<.55?0:1);if(!alive(g))return;if(a===0)G.ex=1}}
+ if(alive(g))turn()}
+function confetti(){if(calm)return;for(let i=0;i<44;i++){const d=document.createElement('div');d.className='cf';d.style.cssText=`left:${Math.random()*100}%;background:${COL[i%8]};animation-delay:${Math.random()*.9}s`;$('app').append(d);setTimeout(()=>d.remove(),4000)}}
+const show=(h,home)=>{$('box').innerHTML=h;$('dl').className='on'+(home?' home':'');$('dl').scrollTop=0},close=()=>$('dl').className='';
+const table=()=>[...G.pl].sort((a,b)=>b.bank-a.bank).map(p=>`<div class="row"><span>${esc(p.name)}</span><span>${eur(p.bank)}</span></div>`).join('');
+async function won(){fc('happy','hop');const g=G,p=me();busy=true;mode='wait';typed=[];card();cells.forEach(c=>c.o=1);G.ex=null;const L=[[tr('Λεφτά του γύρου','Round money'),p.pts]];let m=p.pts;
+ if(p.jack){L.push([tr('Τζάκποτ: διπλά και 500 €','Jackpot: double plus 500 €'),m+500]);m=m*2+500}else if(p.x2){L.push([tr('Λωρίδα ×2','×2 wedge'),m]);m*=2}
+ if(p.gift){L.push([p.gift[0],p.gift[1]]);m+=p.gift[1]}
+ if(p.steal!=null){const o=G.pl[p.steal],t=Math.floor(o.bank/10)*5;o.bank-=t;m+=t;L.push([tr(`ΦΠΤ 50% από: ${o.name}`,`Stolen from ${o.name}`),t])}
+ p.bank+=m;mood=G.pl.map((_,i)=>i===G.cur?1:-1);G.lines=L;G.stage='done';refresh();if(!p.bot){fx.win();confetti();buzz([40,40,40,40,120])}else fx.ding(2);say(tr(`Το βρήκε: ${p.name}`,`${p.name} solved it!`));store('game2',G);await sleep(1900);if(alive(g))roundEnd()}
+function roundEnd(){const p=me();show(`<h2>${tr(`Τον γύρο παίρνει: `,`Round won by `)}${esc(p.name)}</h2><p class="ph">${POOL[G.ph].t}</p>${G.lines.map(l=>`<div class="row"><span>${esc(l[0])}</span><span>+${eur(l[1])}</span></div>`).join('')}<h2 style="margin-top:16px"${tr(`>Σύνολο<`,`>Total<`)}/h2>${table()}<button class="b r" id="go">${G.round<G.len?tr('Επόμενος γύρος','Next round'):tr('Πάμε τελικό','To the final')}</button>`);
+ $('go').onclick=()=>{close();if(G.round>=G.len)return finals();G.len===5&&G.round===3&&G.pl.length>1?toss():nextRound()}}
+/* λύση */
+function solve(){fc('think');typed=[];mode='solve';card();say(G.fin?tr('Γράψε τη φράση!','Type the phrase!'):tr('Συμπλήρωσε τα γράμματα που λείπουν.','Fill in the missing letters.'));refresh()}
+function check(){const ok=hidden().every((c,i)=>c.ch===typed[i]);if(ok)return G.toss?tossWin():G.fin?finEnd(true):won();
+ $('cells').classList.add('shake');setTimeout(()=>$('cells').classList.remove('shake'),450);if(G.toss)return tossMiss();
+ fx.bad();buzz(150);typed=[];if(G.fin){say(tr('Όχι! Ξαναπροσπάθησε.','No! Try again.'));return refresh()}fc('sad');say(tr('Δεν είναι αυτό.','That’s not it.'));miss()}
+function key(c){fx.key();if(mode==='solve'){if(typed.length<hidden().length)typed.push(c);board();return ui()}if(mode==='pick')return pick(c);if(mode==='cons'||mode==='vow')guess(c)}
+$('keys').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)key(b.dataset.k)};
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||dlg()||!G)return;const k=norm(e.key);if(e.key==='Backspace'&&mode==='solve')$('eB').click();else if(e.key==='Enter'&&mode==='solve'){e.preventDefault();$('eO').click()}else if(k.length===1&&AB.includes(k))document.querySelector(`#kb.up [data-k="${k}"]:not(:disabled)`)?.click()});
+$('bS').onclick=()=>{if(G?.ex&&mode==='act'&&!busy&&human()){G.sp={k:'',val:LOW,n:0};mode='cons';say(tr('Express: διάλεξε σύμφωνο.','Express: pick a consonant.'));ui()}else if(canSpin())doSpin(8+Math.random()*8)};
+$('bL').onclick=()=>{if(mode==='act'&&!busy)solve()};
+$('bV').onclick=()=>{if(mode!=='act'||busy)return;mode='vow';say(tr('Διάλεξε φωνήεν. Πληρώνεις μόνο αν υπάρχει.','Pick a vowel. You only pay if it’s there.'));ui()};
+$('eX').onclick=()=>{if((mode==='solve'||mode==='vow')&&!busy)turn()};$('eB').onclick=()=>{typed.pop();board();ui()};$('eO').onclick=()=>{if(mode==='solve'&&typed.length>=hidden().length)check()};
+/* ---- bots: 0 εύκολο, 1 κανονικό, 2 δύσκολο ---- */
+
+const weigh=(a,f=c=>FREQ[c])=>{let r=Math.random()*a.reduce((s,c)=>s+f(c),0);for(const c of a)if((r-=f(c))<=0)return c;return a[a.length-1]};
+const pickBot=v=>{const l=left(!!v),lv=me().lv,good=l.filter(c=>cells.some(x=>x.ch===c&&!open(x)));return good.length&&Math.random()<[.05,.35,.5][lv]?weigh(good):weigh(l,lv?undefined:c=>FREQ[c]+3)};
+const risky=p=>p.lv===0?Math.random()<.5:p.pts<[0,150,300][p.lv];
+async function bot(){const g=G,p=me();say(tr(`Παίζει: ${p.name}`,`${p.name} is playing`));busy=true;ui();await sleep(1100);if(!alive(g))return;while(dlg()){await sleep(300);if(!alive(g))return}busy=false;
+ const fr=1-hidden().length/cells.length,need=[.86,.72,.64][p.lv]+Math.random()*.12;
+ if(fr>=need||!hiddenCons()&&(p.pts<COST||fr>.8)){say(tr(`${p.name}: «Το βρήκα!»`,`${p.name}: “I’ll solve it!”`));busy=true;await sleep(1300);if(!alive(g))return;if(Math.random()<[.65,.9,1][p.lv])return won();say(tr(`${p.name}: λάθος!`,`${p.name}: wrong!`));fx.bad();return miss()}
+ if(hiddenVow()&&p.pts>=COST&&(!hiddenCons()||Math.random()<[.2,.35,.45][p.lv])){say(tr(`${p.name} αγοράζει φωνήεν`,`${p.name} buys a vowel`));await sleep(1000);if(alive(g))guess(pickBot(true));return}
+ if(G.ex){G.sp={k:'',val:LOW,n:0};return guess(pickBot())}
+ doSpin(8+Math.random()*8)}
+/* ---- τελικός ---- */
+const env=i=>`<svg viewBox="0 0 100 76"><rect x="3" y="8" width="94" height="65" rx="7" fill="${['#e6332a','#ffc629','#1fa34a'][i]}"/><path d="M4 14l46 34 46-34q-1-6-6-6H10q-5 0-6 6z" fill="#ffffff66"/><path d="M5 14l45 34 45-34" fill="none" stroke="#0b1a45" stroke-width="2.500"/><circle cx="50" cy="48" r="10" fill="#0b1a45"/><path d="M50 41l2 5h5l-4 3.500 1.500 5.500-4.500-3-4.500 3 1.500-5.500-4-3.500h5z" fill="#ffc83d"/></svg>`;
+function finals(){fc('talk');const top=Math.max(...G.pl.map(p=>p.bank));G.cur=G.pl.findIndex(p=>p.bank===top);const g=G,p=me();G.fin=1;G.stage='fin';G.toss=G.ex=G.sp=null;store('game2',G);G.used=[...GIVEN];G.picks=[];G.nc=p.w?4:3;typed=[];busy=false;mood=[0,0,0];mode='wait';setPhrase(phrase(true));setRing();title();card();refresh();
+ const pool=[...ENV].sort(()=>Math.random()-.5).slice(0,3);
+ if(p.bot){say(tr(`Στον τελικό: ${p.name}`,`In the final: ${p.name}`));G.env=pool[0];(async()=>{await sleep(1800);while(alive(g)&&G.picks.length<G.nc+1){const v=G.picks.length===G.nc;const c=left(v).filter(x=>!G.picks.includes(x)).sort((a,b)=>FREQ[b]-FREQ[a])[0];await opens(c)}if(!alive(g))return;say(tr(`${p.name}: σκέφτεται…`,`${p.name} is thinking…`));await sleep(2500);if(alive(g))finEnd(!hidden().length||Math.random()<[.3,.55,.8][p.lv])})();return}
+ show(`<h2>${tr(`${esc(p.name)}, παίζεις τελικό!`,`${esc(p.name)}, you’re in the final!`)}</h2><p>${tr(`Σου δίνουμε Λ, Π, Σ, Τ, Α. Διάλεξε άλλα ${G.nc} σύμφωνα`,`You get R, S, T, L, N, E. Pick ${G.nc} more consonants`)}${p.w?tr(' (το ένα από τον μπαλαντέρ)',' (one from your wild card)'):''}${tr(` και 1 φωνήεν. Μετά έχεις 30 δευτερόλεπτα.`,` and 1 vowel. Then you have 30 seconds.`)}</p><p><b>${tr(`Πρώτα διάλεξε φάκελο.`,`First, choose an envelope.`)}</b>${tr(` Ένα ποσό ως 4.000 € ή το αυτοκίνητο. Ανοίγει στο τέλος.`,` Up to 4,000 € or the car. It opens at the end.`)}</p><div class="env">${[0,1,2].map(i=>`<button data-e="${i}" aria-label="${tr(`Φάκελος ${i+1}`,`Envelope ${i+1}`)}">${env(i)}</button>`).join('')}</div>`);
+ $('box').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{G.env=pool[+b.dataset.e];fx.spec();close();mode='pick';say(tr(`Διάλεξε ${G.nc} σύμφωνα και 1 φωνήεν.`,`Pick ${G.nc} consonants and 1 vowel.`));refresh()})}
+async function opens(x){const g=G;G.picks.includes(x)||G.picks.push(x);await sleep(650);if(!alive(g))return;G.used.push(x);const n=cells.filter(k=>k.ch===x).length;n?fx.ding(3):fx.bad();say(n?`${x}: ${n}`:tr(`${x}: κανένα`,`${x}: none`));board(x);await sleep(350)}
+async function pick(c){const g=G;G.picks.push(c);say(tr('Διάλεξες: ','You picked: ')+G.picks.join(' '));ui();if(G.picks.length<G.nc+1)return;mode='wait';ui();for(const x of [...G.picks]){await opens(x);if(!alive(g))return}
+ await sleep(600);if(!alive(g))return;if(!hidden().length)return finEnd(true);solve();timer(30,tr('Τελικός','Final'),()=>finEnd(false))}
+async function finEnd(ok){fc(ok?'happy':'sad',ok?'hop':'');const g=G,p=me();clearInterval(clk);mode='wait';typed=[];cells.forEach(c=>c.o=1);const car=G.env==='car',m=car?CAR:G.env;G.lines=[];if(ok){p.bank+=m;G.lines.push([car?tr('Αυτοκίνητο','Car'):tr('Φάκελος','Envelope'),m]);if(p.b2){p.bank+=2000;G.lines.push(['Bonus 2000',2000])}}mood[G.cur]=ok?1:-1;refresh();if(ok){fx.win();confetti()}else fx.bust();say(ok?tr('Το βρήκε! Ανοίγει ο φάκελος…','Solved! Opening the envelope…'):tr('Τέλος χρόνου!','Time’s up!'));await sleep(2200);if(alive(g))over(ok,car?tr(`το αυτοκίνητο (${eur(CAR)})`,`the car (${eur(CAR)})`):eur(m))}
+function over(ok,what){const p=me(),b=load('best2',0),rec=!p.bot&&p.bank>b;if(rec)store('best2',p.bank);store('game2',null);
+ show(`<h2>${tr(`Νίκησε: `,`Winner: `)}${esc(p.name)}</h2><p class="ph">${POOL[G.ph].t}</p><p>${ok?tr('Ο φάκελος είχε','The envelope held'):tr('Ο φάκελος που χάθηκε είχε','The lost envelope held')} ${what}.</p>${G.lines.map(l=>`<div class="row"><span>${l[0]}</span><span>+${eur(l[1])}</span></div>`).join('')}<h2 style="margin-top:16px"${tr(`>Σύνολο<`,`>Total<`)}/h2>${table()}<p>${rec?tr('Νέο ρεκόρ!','New record!'):b?tr(`Ρεκόρ: ${eur(b)}`,`Record: ${eur(b)}`):''}</p><button class="b r" id="go"${tr(`>Ξανά<`,`>Play again<`)}/button><button class="b" id="mn">${tr(`Αρχικό μενού`,`Main menu`)}</button>`);
+ $('go').onclick=start;$('mn').onclick=home}
+/* ---- μενού ---- */
+const legend=()=>Object.values(INFO).map(i=>`<div class="lg"><b style="background:${i.c};${DARK.includes(i.c)?'color:#0b1a45':''}">${i.n}</b><span>${i.d}</span></div>`).join('');
+const RULES=()=>`<ul><li>${tr(`Γύρνα τον τροχό και πες ένα σύμφωνο. Παίρνεις το ποσό για κάθε φορά που υπάρχει.`,`Spin the wheel and call a consonant. You earn the amount for every time it appears.`)}</li><li>${tr(`Το φωνήεν κοστίζει ${COST} €, μόνο αν υπάρχει στη φράση.`,`A vowel costs ${COST} €, only if it’s in the phrase.`)}</li><li>${tr(`Αν το γράμμα δεν υπάρχει, παίζει ο επόμενος.`,`If the letter isn’t there, the next player goes.`)}</li><li>${tr(`Μόνο όποιος λύσει τον γρίφο κρατάει τα λεφτά του γύρου.`,`Only the player who solves the puzzle keeps the round’s money.`)}</li><li>${tr(`Όποιος έχει τα περισσότερα παίζει τον τελικό.`,`Whoever has the most plays the final.`)}</li></ul><h2${tr(`>Οι λωρίδες<`,`>The wedges<`)}/h2><p>${tr(`Σε κάθε γύρο αλλάζουν μερικές.`,`Some of them change every round.`)}</p>${legend()}`;
+const mkNM=()=>[tr('Νίκος','Nick'),tr('Ελένη','Helen'),tr('Μάκης','Max')];
+const FQ={el:{Τ:9,Σ:9,Ν:8,Ρ:7,Κ:6,Π:5,Μ:5,Λ:5,Δ:3,Γ:3,Χ:2,Θ:2,Φ:2,Β:1.5,Ξ:.7,Ζ:.6,Ψ:.4,Α:9,Ο:8,Ε:7,Ι:7,Η:4,Υ:4,Ω:2},en:{E:12,A:8,O:7.5,I:7,U:3,T:9,N:7,S:7,R:6.5,H:5,L:5,D:4,C:3.5,M:3,P:3,G:3,B:2,F:2,Y:2,W:2,K:1.6,V:1,X:.3,Z:.3,J:.3,Q:.2}};
+/* ---- γλώσσα ---- */
+function lang(l){LN=l;const en=l==='en';AB=en?'ABCDEFGHIJKLMNOPQRSTUVWXYZ':'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ';VW=en?'AEIOU':'ΑΕΗΙΟΥΩ';GIVEN=en?'RSTLNE':'ΛΠΣΤΑ';FREQ=FQ[l];POOL=Object.entries(en?DATA_EN:DATA).flatMap(([c,a])=>a.map(t=>({c,t})));INFO=mkInfo();GIFTS=mkGifts();NM=mkNM();document.documentElement.lang=l;document.title=NAME();
+ $('keys').style.gridTemplateColumns=`repeat(${en?9:8},minmax(0,1fr))`;$('bV').innerHTML=`${tr('Φωνήεν','Vowel')}<small>${tr('κοστίζει 100 €','costs 100 €')}</small>`;$('bL').textContent=tr('Το βρήκα','Solve it');$('eX').textContent=tr('Άκυρο','Cancel');$('eB').textContent=tr('Σβήσε','Delete');$('eO').textContent=tr('Αυτό είναι!','That\'s it!');$('snd').ariaLabel=tr('Ήχος','Sound');$('hlp').ariaLabel=tr('Μενού και κανόνες','Menu and rules');$('cells').ariaLabel=tr('Κρυμμένη φράση','Hidden phrase')}
+const NAME=()=>tr('Ρόδα είναι και γυρίζει','What Goes Around');
+lang(load('ln',(navigator.language||'el').toLowerCase().startsWith('el')?'el':'en'));
+let opt=load('opt3',{len:5,s:[{n:'',c:0,t:'h'},{n:'',c:1,t:'1'},{n:'',c:2,t:'1'}]});
+const dn=(s,i)=>s.t==='h'?tr('Παίκτης ','Player ')+(i+1):NM[i];
+function start(){const seats=opt.s.map((s,i)=>({name:s.n||dn(s,i),c:s.c,bot:s.t!=='h',lv:s.t==='h'?0:+s.t,t:s.t})).filter(s=>s.t!=='x');newGame(seats,opt.len)}
+function home(){clearInterval(clk);$('ask').classList.remove('up');$('kb').classList.remove('up');card();mode='';glow=-1;G={used:[...AB],pl:[],w:null};cells=layout(NAME()).out;board();G=null;setRing();$('pl').innerHTML='';$('cat').textContent=tr('Βρες τη φράση','Guess the phrase');fc('happy');say(tr('Καλώς ήρθες! Ποιοι παίζουν;','Welcome! Who’s playing?'));$('rnd').textContent='';$('act').style.display=$('bz').style.display='none';menu()}
+function menu(){const s=load('game2',null),T=[['h',tr('Άνθρωπος','Human')],['0',tr('Bot εύκολο','Bot: easy')],['1',tr('Bot κανονικό','Bot: normal')],['2',tr('Bot δύσκολο','Bot: hard')],['x',tr('Κανείς','Nobody')]];
+ show(`${s?'<button class="b r" id="rs" style="margin:0 0 12px">'+tr('Συνέχισε το παιχνίδι','Continue game')+'</button>':''}<div class="seg" style="margin-bottom:10px">${[['el','Ελληνικά'],['en','English']].map(([k,n])=>`<button data-ln="${k}" aria-pressed="${k===LN}">${n}</button>`).join('')}</div>${opt.s.map((s,i)=>`<div class="seat"><button data-g="${i}" aria-label="${tr(`Χρώμα παίκτη ${i+1}, πάτα για αλλαγή`,`Player ${i+1} color, tap to change`)}" ${s.t==='x'?'style="opacity:.3"':''}>${dot(s.c)}</button><input id="n${i}" maxlength="10" autocomplete="off" aria-label="${tr(`Όνομα ${i+1}`,`Name ${i+1}`)}" placeholder="${dn(s,i)}" value="${esc(s.n)}" ${s.t==='x'?'disabled':''}><select id="t${i}" aria-label="${tr(`Ποιος παίζει ${i+1}`,`Who plays ${i+1}`)}">${T.slice(0,i?5:4).map(([v,t])=>`<option value="${v}" ${v===s.t?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}<p class="hint">${tr(`Πάτα την κουκίδα για άλλο χρώμα.`,`Tap a dot to change its color.`)}</p><div class="seg">${[3,5].map(n=>`<button data-l="${n}" aria-pressed="${n===opt.len}">${tr(`${n} γύροι`,`${n} rounds`)}</button>`).join('')}</div><button class="b r" id="go">${tr(`Νέο παιχνίδι`,`New game`)}</button><button class="b" id="ru">${tr(`Κανόνες και λωρίδες`,`Rules and wedges`)}</button>`,true);
+ const keep=()=>{opt.s.forEach((s,i)=>{s.n=$('n'+i).value.trim();s.t=$('t'+i).value});store('opt3',opt)},re=()=>{const y=$('dl').scrollTop;menu();$('dl').scrollTop=y};
+ opt.s.forEach((_,i)=>{$('n'+i).oninput=keep;$('t'+i).onchange=()=>{keep();re()}});
+ $('box').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{keep();const s=opt.s[b.dataset.g];do s.c=(s.c+1)%PC.length;while(opt.s.some(o=>o!==s&&o.c===s.c));store('opt3',opt);re()});
+ $('box').querySelectorAll('[data-ln]').forEach(b=>b.onclick=()=>{keep();lang(b.dataset.ln);store('ln',LN);home()});
+ $('box').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{keep();opt.len=+b.dataset.l;store('opt3',opt);re()});
+ $('ru').onclick=()=>{keep();show(`<h2>${tr(`Πώς παίζεται`,`How to play`)}</h2>${RULES()}<button class="b r" id="go">${tr(`Εντάξει`,`Got it`)}</button>`);$('go').onclick=menu};$('go').onclick=()=>{keep();start()};
+ if(s)$('rs').onclick=()=>{if(s.ln&&s.ln!==LN)lang(s.ln);G=s;mood=[0,0,0];close();if(s.stage==='toss')return toss();if(s.stage==='fin')return finals();setPhrase(s.ph);setRing();title();if(s.stage==='done'){cells.forEach(c=>c.o=1);mode='wait';refresh();return roundEnd()}turn()}}
+// το «πίσω» του Android
+window.BACKKEY=()=>{if(!G){if($('ru'))return false;menu();return true}if($('mn')&&dlg()&&$('box').querySelector('h2')?.textContent===tr('Παύση','Paused')){close();return true}if(!dlg())$('hlp').onclick();return true};
+document.addEventListener('visibilitychange',()=>{try{document.hidden?ac?.suspend():ac?.resume()}catch{}});
+$('hlp').onclick=()=>{if(dlg()||!G)return;show(`<h2>${tr(`Παύση`,`Paused`)}</h2><button class="b r" id="go">${tr(`Πίσω στο παιχνίδι`,`Back to the game`)}</button><button class="b" id="mn" style="margin-bottom:18px">${tr(`Αρχικό μενού`,`Main menu`)}</button>${RULES()}`);$('go').onclick=close;$('mn').onclick=home};
+home();
+}
+</script></body></html>

@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+def ver = rootProject.file('version.txt').readLines()*.trim()
+def ks = System.getenv('WGA_KEYSTORE')
+android {
+    namespace 'com.polemarxos.whatgoesaround'
+    compileSdk 36
+    defaultConfig { applicationId 'com.polemarxos.whatgoesaround'; minSdk 26; targetSdk 36; versionName ver[0]; versionCode ver[1] as int }
+    signingConfigs { if (ks) release { storeFile file(ks); storePassword System.getenv('WGA_KEYSTORE_PASS'); keyAlias 'whatgoesaround'; keyPassword System.getenv('WGA_KEYSTORE_PASS') } }
+    buildTypes { release { minifyEnabled false; signingConfig ks ? signingConfigs.release : signingConfigs.debug } }
+    // the game itself lives in web/ and goes into the app as it is
+    sourceSets { main { assets.srcDirs = ['../web'] } }
+    androidResources { ignoreAssetsPattern '!dev:!*.txt' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+    dependenciesInfo { includeInApk false }
+}
