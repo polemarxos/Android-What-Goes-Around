@@ -628,7 +628,7 @@ function nApply(s){const g=s.g,was=mode,wasMine=!!G?.pl?.[G.cur]&&human(),ot=typ
  if(s.rot!=null&&!drag)rot=nnum(s.rot,-1e4,1e4);glow=nint(s.gl,-1,23,-1);$('cat').textContent=nstr(s.cat,40);$('rnd').textContent=nstr(s.rnd,40);
  say(nstr(s.msg,160));if(s.fc&&s.fc[0]+s.fc[1]!==N.fcs){N.fcs=s.fc[0]+s.fc[1];if(own(FACE,s.fc[0]))fc(s.fc[0],['hop','whirl'].includes(s.fc[1])?s.fc[1]:'')}
  const c=s.cd,cs=JSON.stringify(c);if(cs!==N.cds){N.cds=cs;c?card(c[0]==='€'||own(INFO,c[0])?c[0]:'',num(c[1]),COL.includes(c[2])?c[2]:COL[0]):card()}
- if(N.play&&!dlg())nBar(null,1);players();const pp=(s.pop||[]).map(x=>num(x,47)),pj=pp.join();board(pp.length?pp:N.popT>Date.now()?N.pops:null);if(pp.length){N.pops=pp;N.popT=Date.now()+650}ui();if(!spinning)draw();
+ if(N.play&&!dlg())nBar(null,1);{const c=G.cur;if(G.toss&&mode==='toss')G.cur=-1;players();G.cur=c}const pp=(s.pop||[]).map(x=>num(x,47)),pj=pp.join();board(pp.length?pp:N.popT>Date.now()?N.pops:null);if(pp.length){N.pops=pp;N.popT=Date.now()+650}ui();if(!spinning)draw();
  for(const e of(s.ev||[]).slice(0,30)){if(!Array.isArray(e))continue;if(e[0]==='cf')confetti();else if(NFX.includes(e[0]))fx[e[0]](nint(e[1],0,20));if(e[0]==='bust'||e[0]==='bad')buzz(e[0]==='bust'?[80,60,200]:130)}
  // ερωτήσεις και παράθυρα
  const q=s.ask&&human()?JSON.stringify(s.ask):'';if(q!==N.askS){N.askS=q;if(q){const a=s.ask;askBox(nstr(a.q,120),(a.o||[]).slice(0,2).map(x=>nstr(x,40)),i=>act('ask',i))}else $('ask').classList.remove('up')}
