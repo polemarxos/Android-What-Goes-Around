@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.5.0",
+    "date": "2026-12-25",
+    "changes": [
+      "New wheel with 24 wedges and new colors, the same in every round",
+      "Special wedges: gift, mystery, second chance, lose a turn and two bankrupts",
+      "Solving a round’s puzzle now gives a 150 € bonus",
+      "The second chance can be taken once per round",
+      "Clearer rules, and corrections in the phrases",
+      "To play with other phones, everyone needs this version"
+    ],
+    "changes_el": [
+      "Νέος τροχός με 24 λωρίδες και νέα χρώματα, ίδιος σε όλους τους γύρους",
+      "Ειδικές λωρίδες: δώρο, ερωτηματικό, 2η ευκαιρία, χάνεις σειρά και δύο χρεοκοπίες",
+      "Όποιος λύσει τον γρίφο του γύρου παίρνει 150 € μπόνους",
+      "Η 2η ευκαιρία βγαίνει μία φορά σε κάθε γύρο",
+      "Πιο καθαροί κανόνες και διορθώσεις στις φράσεις",
+      "Για παιχνίδι με άλλα κινητά χρειάζονται όλοι αυτή την έκδοση"
+    ]
+  },
+  {
     "version": "0.4.0",
     "date": "2026-12-25",
     "changes": [

@@ -1,5 +1,5 @@
-**Ελληνικά:** Παίξε με άλλους, ο καθένας από το κινητό του: online, με λίστα δωματίων και κωδικό αν θέλεις, ή στο ίδιο Wi‑Fi χωρίς ίντερνετ. Ως 3 παίκτες, οι άδειες θέσεις πάνε σε bots.
+**Ελληνικά:** Νέος τροχός με 24 λωρίδες και νέα χρώματα, ίδιος σε όλους τους γύρους. Όποιος λύσει τον γρίφο του γύρου παίρνει 150 € μπόνους. Για παιχνίδι με άλλα κινητά χρειάζονται όλοι αυτή την έκδοση.
 
-**English:** Play with others, each on their own phone: online, with a list of rooms and an optional password, or on the same Wi‑Fi without internet. Up to 3 players, and bots can fill the empty seats.
+**English:** New wheel with 24 wedges and new colors, the same in every round. Solving a round’s puzzle gives a 150 € bonus. To play with other phones, everyone needs this version.
 
 Android 8 ή νεότερο / Android 8 or newer.

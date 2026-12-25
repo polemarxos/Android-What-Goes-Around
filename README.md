@@ -13,7 +13,7 @@
 
 Παιχνίδι λέξεων με τροχό. Γύρνα, πες ένα γράμμα, βρες την κρυμμένη φράση πριν σε προλάβουν οι άλλοι.
 
-- **3D τροχός** που τον γυρνάς με το δάχτυλο, με 19 ειδικές λωρίδες που αλλάζουν σε κάθε γύρο
+- **3D τροχός** που τον γυρνάς με το δάχτυλο, με 24 λωρίδες: ποσά ως 200 €, δώρο, ερωτηματικό, 2η ευκαιρία και δύο χρεοκοπίες
 - **Ως 3 παίκτες**: στο ίδιο κινητό, από διαφορετικά κινητά online ή στο ίδιο Wi‑Fi, ή bots σε 3 επίπεδα δυσκολίας
 - Online με λίστα δωματίων, και με κωδικό αν θέλεις
 - **Ελληνικά και αγγλικά**, 166 φράσεις στην κάθε γλώσσα
@@ -26,7 +26,7 @@
 
 A word game with a wheel. Spin, call a letter, and solve the hidden phrase before the others do.
 
-- **3D wheel** you spin with your finger, with 19 special wedges that change every round
+- **3D wheel** you spin with your finger, with 24 wedges: amounts up to 200 €, a gift, a mystery, a second chance and two bankrupts
 - **Up to 3 players**: on one phone, on different phones online or on the same Wi‑Fi, or bots at 3 difficulty levels
 - Online with a list of rooms, and a password if you like
 - **Greek and English**, 166 phrases in each
