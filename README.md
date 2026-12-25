@@ -1,0 +1,36 @@
+# Ρόδα είναι και γυρίζει / What Goes Around
+
+<img src="art/app-icon.png" width="150" alt="A dizzy prize wheel with spiral eyes, sticking its tongue out">
+
+[Ελληνικά](#ελληνικά) · [English](#english)
+
+## Ελληνικά
+
+Παιχνίδι λέξεων με τροχό. Γύρνα, πες ένα γράμμα, βρες την κρυμμένη φράση πριν σε προλάβουν οι άλλοι.
+
+- **3D τροχός** που τον γυρνάς με το δάχτυλο, με 19 ειδικές λωρίδες που αλλάζουν σε κάθε γύρο
+- **Ως 3 παίκτες στο ίδιο κινητό**, ή bots σε 3 επίπεδα δυσκολίας
+- **Ελληνικά και αγγλικά**, 166 φράσεις στην κάθε γλώσσα
+- Γρήγορος γρίφος, γύροι και τελικός με φακέλους
+- Παίζεται χωρίς ίντερνετ, χωρίς διαφημίσεις
+
+## English
+
+A word game with a wheel. Spin, call a letter, and solve the hidden phrase before the others do.
+
+- **3D wheel** you spin with your finger, with 19 special wedges that change every round
+- **Up to 3 players on one phone**, or bots at 3 difficulty levels
+- **Greek and English**, 166 phrases in each
+- Quick puzzles, rounds and a final with envelopes
+- Works offline, no ads
+
+Needs Android 8 or newer.
+
+## How it is made
+- `web/` is the whole game: one HTML page and three.js r128 (MIT). `tools/page.py` packs it into a single file
+- `app/` is a small Android app in Java that shows it
+- `art/` has the Blender scripts for the icon, the host's faces and the studio
+- `version.txt` holds the version name and code. Every push builds an APK, and on `main` a new version gets a release
+- Fonts: Sofia Sans, SIL Open Font License (`web/fonts/OFL.txt`)
+
+Repository secrets: `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS` (key alias `whatgoesaround`).
