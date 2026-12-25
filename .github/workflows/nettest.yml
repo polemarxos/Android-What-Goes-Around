@@ -1,0 +1,18 @@
+name: Online test
+# Two real connections through the game's server, with the same code the app uses
+on:
+  workflow_dispatch:
+  push:
+    paths: ['app/src/main/java/com/polemarxos/whatgoesaround/Net.java', 'tools/nettest/**', '.github/workflows/nettest.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - run: |
+          mkdir out && javac -encoding UTF-8 -d out app/src/main/java/com/polemarxos/whatgoesaround/Net.java tools/nettest/NetTest.java
+          timeout 90 java -cp out NetTest boardgamesagk.duckdns.org 1884

@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.4.0",
+    "date": "2026-12-25",
+    "changes": [
+      "Play with others, each on their own phone: online, or on the same Wi‑Fi without internet",
+      "List of open rooms; put a password on yours if you like",
+      "Empty seats can go to bots, and a bot takes over if someone leaves"
+    ],
+    "changes_el": [
+      "Παίξε με άλλους, ο καθένας από το κινητό του: online ή στο ίδιο Wi‑Fi χωρίς ίντερνετ",
+      "Λίστα με ανοιχτά δωμάτια, και αν θέλεις βάζεις κωδικό στο δικό σου",
+      "Τις άδειες θέσεις παίρνουν bots, και αν φύγει κάποιος συνεχίζει ένα bot"
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-25",
     "changes": [

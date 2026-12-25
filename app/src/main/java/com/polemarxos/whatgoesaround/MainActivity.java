@@ -3,10 +3,12 @@ package com.polemarxos.whatgoesaround;
 import android.app.Activity;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
@@ -17,6 +19,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import java.io.IOException;
 import java.util.Collections;
+import org.json.JSONObject;
 
 /** Shows the game (the files of web/) in a WebView. The page has its own https address, but every file of it comes from inside the app. */
 public class MainActivity extends Activity {
@@ -24,6 +27,11 @@ public class MainActivity extends Activity {
     static final int INK = Color.rgb(0x06, 0x15, 0x3f);
     private WebView web;
     private FrameLayout root;
+    private WifiManager.MulticastLock hear;   // without it some phones never pass broadcasts on to apps
+    private final Net net = new Net(new Net.Out() {
+        @Override public void msg(String c, String t) { js("NETIN(" + JSONObject.quote(c) + "," + JSONObject.quote(t) + ")"); }
+        @Override public void state(String s) { js("NETST(" + JSONObject.quote(s) + ")"); }
+    });
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -76,7 +84,7 @@ public class MainActivity extends Activity {
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) { return !HOST.equals(q.getUrl().getHost()); }
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {   // the system took the page's memory back: open it again
-                if (v == web) { root.removeView(v); v.destroy(); open(); root.requestApplyInsets(); }
+                if (v == web) { net.close(); room(false, false); root.removeView(v); v.destroy(); open(); root.requestApplyInsets(); }
                 return true;
             }
         });
@@ -85,7 +93,20 @@ public class MainActivity extends Activity {
         web.loadUrl(HOME);
     }
 
-    /** what the page may ask from the phone: its version and the self update */
+    private void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.NETIN&&" + code.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"), null); }); }
+
+    /** while a room is open the screen stays on */
+    private void room(boolean on, boolean lan) {
+        runOnUiThread(() -> {
+            if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            try {
+                if (hear == null) { hear = ((WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).createMulticastLock("wga"); hear.setReferenceCounted(false); }
+                if (lan) hear.acquire(); else hear.release();
+            } catch (RuntimeException ignored) { }
+        });
+    }
+
+    /** what the page may ask from the phone: its version, the self update and the game with other phones */
     private final class Droid {
         @JavascriptInterface public int code() { return (int) Updater.installed(MainActivity.this); }
         @JavascriptInterface public String version() {
@@ -94,6 +115,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void update(String url) {
             Updater.start(getApplicationContext(), url, (state, n) -> runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.UPDATED&&UPDATED('" + state + "'," + n + ")", null); }));
         }
+        @JavascriptInterface public void netOnline(String will) { room(true, false); net.online("boardgamesagk.duckdns.org", 1884, will); }
+        @JavascriptInterface public void netSub(String t) { net.sub(t); }
+        @JavascriptInterface public void netUnsub(String t) { net.unsub(t); }
+        @JavascriptInterface public void netPub(String t, String x, boolean keep) { net.pub(t, x, keep); }
+        @JavascriptInterface public void lanHost(String info) { room(true, true); net.lanHost(info); }
+        @JavascriptInterface public void lanInfo(String info) { net.lanInfo(info); }
+        @JavascriptInterface public void lanFind() { room(true, true); net.lanFind(); }
+        @JavascriptInterface public void lanJoin(String ip, int port) { room(true, true); net.lanJoin(ip, port); }
+        @JavascriptInterface public void lanSend(String x) { net.lanSend(x); }
+        @JavascriptInterface public void netClose() { net.close(); room(false, false); }
     }
 
     static String mime(String p) {
@@ -109,6 +140,6 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() { back(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { root.removeAllViews(); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { net.close(); root.removeAllViews(); web.destroy(); super.onDestroy(); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); root.requestApplyInsets(); }
 }

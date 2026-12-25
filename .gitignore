@@ -6,3 +6,4 @@ local.properties
 *.keystore
 *signing kit*
 __pycache__/
+web/_t.html

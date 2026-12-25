@@ -1,5 +1,5 @@
-**Ελληνικά:** Το παιχνίδι βρίσκει και βάζει μόνο του τις νέες εκδόσεις. Μπορείς να ψάξεις και από τους «Κανόνες και λωρίδες». Αν έχεις τη 0.2.0, βάλε αυτή από πάνω.
+**Ελληνικά:** Παίξε με άλλους, ο καθένας από το κινητό του: online, με λίστα δωματίων και κωδικό αν θέλεις, ή στο ίδιο Wi‑Fi χωρίς ίντερνετ. Ως 3 παίκτες, οι άδειες θέσεις πάνε σε bots.
 
-**English:** The game now finds and installs its own updates. You can also check from “Rules and wedges”. If you have 0.2.0, install this one over it.
+**English:** Play with others, each on their own phone: online, with a list of rooms and an optional password, or on the same Wi‑Fi without internet. Up to 3 players, and bots can fill the empty seats.
 
 Android 8 ή νεότερο / Android 8 or newer.
