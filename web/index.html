@@ -138,7 +138,7 @@ header svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 let LN='el',AB,VW,FREQ,POOL,INFO,GIFTS,NM,GIVEN;const tr=(e,n)=>LN==='en'?n:e,isV=c=>VW.includes(c);
-const COST=100,LOW=45;
+const COST=100,LOW=45,SOLVE=150;
 // Φράσεις: πρόσθεσε ελεύθερα στο τέλος (λέξεις ως 12 γράμματα, χωρίς σημεία στίξης)
 const DATA={
 'Παροιμία':['Όποιος βιάζεται σκοντάφτει','Κάλλιο αργά παρά ποτέ','Η πολλή δουλειά τρώει τον αφέντη','Φασούλι το φασούλι γεμίζει το σακούλι','Το μήλο κάτω από τη μηλιά θα πέσει','Ό τι λάμπει δεν είναι χρυσός','Η καλή μέρα από το πρωί φαίνεται','Μάτια που δεν βλέπονται','Όπου λαλούν πολλοί κοκόροι','Η γλώσσα κόκαλα δεν έχει','Στου κουφού την πόρτα όσο θέλεις βρόντα','Κάνε το καλό και ρίξ το στο γιαλό','Δώσε θάρρος στον χωριάτη','Όταν λείπει η γάτα χορεύουν τα ποντίκια','Ο πνιγμένος από τα μαλλιά του πιάνεται','Όποιος σκάβει τον λάκκο του άλλου','Η ισχύς εν τη ενώσει','Παν μέτρον άριστον','Η αρχή είναι το ήμισυ του παντός','Αγάλι αγάλι γίνεται η αγουρίδα μέλι','Τα πολλά λόγια είναι φτώχεια','Ο λύκος κι αν εγέρασε'],
@@ -418,6 +418,7 @@ const show=(h,home)=>{$('box').innerHTML=h;$('dl').className='on'+(home?' home':
 const table=()=>[...G.pl].sort((a,b)=>b.bank-a.bank).map(p=>`<div class="row"><span>${esc(p.name)}</span><span>${eur(p.bank)}</span></div>`).join('');
 async function won(){fc('happy','hop');const g=G,p=me();busy=true;mode='wait';typed=[];card();cells.forEach(c=>c.o=1);G.ex=null;const L=[[tr('Λεφτά του γύρου','Round money'),p.pts]];let m=p.pts;
  if(p.jack){L.push([tr('Τζάκποτ: διπλά και 500 €','Jackpot: double plus 500 €'),m+500]);m=m*2+500}else if(p.x2){L.push([tr('Λωρίδα ×2','×2 wedge'),m]);m*=2}
+ L.push([tr('Μπόνους λύσης','Solving bonus'),SOLVE]);m+=SOLVE;
  if(p.gift){L.push([p.gift[0],p.gift[1]]);m+=p.gift[1]}
  if(p.steal!=null){const o=G.pl[p.steal],t=Math.floor(o.bank/10)*5;o.bank-=t;m+=t;L.push([tr(`ΦΠΤ 50% από: ${o.name}`,`Stolen from ${o.name}`),t])}
  p.bank+=m;mood=G.pl.map((_,i)=>i===G.cur?1:-1);G.lines=L;G.stage='done';refresh();if(!p.bot){fx.win();confetti();buzz([40,40,40,40,120])}else fx.ding(2);say(tr(`Το βρήκε: ${p.name}`,`${p.name} solved it!`));keepG();await sleep(1900);if(alive(g))roundEnd()}
@@ -469,7 +470,7 @@ function overDlg(ok,what){const p=me(),b=load('best2',0),rec=human()&&p.bank>b;i
 function netAgain(){N.pl=N.pl.filter(p=>!p.lost);if(N.pl.length<2){N.play=0;G=null;home0();return lobby2()}toAll(lobMsg());netStart()}
 /* ---- μενού ---- */
 const legend=()=>Object.values(INFO).map(i=>`<div class="lg"><b style="background:${i.c};${DARK.includes(i.c)?'color:#0b1a45':''}">${i.n}</b><span>${i.d}</span></div>`).join('');
-const RULES=()=>`<ul><li>${tr(`Γύρνα τον τροχό και πες ένα σύμφωνο. Παίρνεις το ποσό για κάθε φορά που υπάρχει.`,`Spin the wheel and call a consonant. You earn the amount for every time it appears.`)}</li><li>${tr(`Το φωνήεν κοστίζει ${COST} €, μόνο αν υπάρχει στη φράση.`,`A vowel costs ${COST} €, only if it’s in the phrase.`)}</li><li>${tr(`Αν το γράμμα δεν υπάρχει, παίζει ο επόμενος.`,`If the letter isn’t there, the next player goes.`)}</li><li>${tr(`Μόνο όποιος λύσει τον γρίφο κρατάει τα λεφτά του γύρου.`,`Only the player who solves the puzzle keeps the round’s money.`)}</li><li>${tr(`Όποιος έχει τα περισσότερα παίζει τον τελικό.`,`Whoever has the most plays the final.`)}</li></ul><h2${tr(`>Οι λωρίδες<`,`>The wedges<`)}/h2><p>${tr(`Σε κάθε γύρο αλλάζουν μερικές.`,`Some of them change every round.`)}</p>${legend()}`;
+const RULES=()=>`<ul><li>${tr(`Γύρνα τον τροχό και πες ένα σύμφωνο. Παίρνεις το ποσό για κάθε φορά που υπάρχει.`,`Spin the wheel and call a consonant. You earn the amount for every time it appears.`)}</li><li>${tr(`Το φωνήεν κοστίζει ${COST} €, μόνο αν υπάρχει στη φράση.`,`A vowel costs ${COST} €, only if it’s in the phrase.`)}</li><li>${tr(`Αν το γράμμα δεν υπάρχει, παίζει ο επόμενος.`,`If the letter isn’t there, the next player goes.`)}</li><li>${tr(`Όποιος λύσει τον γρίφο κρατάει τα λεφτά του γύρου και παίρνει ${SOLVE} € μπόνους. Οι άλλοι χάνουν όσα μάζεψαν στον γύρο.`,`Whoever solves the puzzle keeps the round’s money and gets a ${SOLVE} € bonus. The others lose what they earned in the round.`)}</li><li>${tr(`Όποιος έχει τα περισσότερα παίζει τον τελικό.`,`Whoever has the most plays the final.`)}</li></ul><h2${tr(`>Οι λωρίδες<`,`>The wedges<`)}/h2><p>${tr(`Σε κάθε γύρο αλλάζουν μερικές.`,`Some of them change every round.`)}</p>${legend()}`;
 const mkNM=()=>[tr('Νίκος','Nick'),tr('Ελένη','Helen'),tr('Μάκης','Max')];
 const FQ={el:{Τ:9,Σ:9,Ν:8,Ρ:7,Κ:6,Π:5,Μ:5,Λ:5,Δ:3,Γ:3,Χ:2,Θ:2,Φ:2,Β:1.5,Ξ:.7,Ζ:.6,Ψ:.4,Α:9,Ο:8,Ε:7,Ι:7,Η:4,Υ:4,Ω:2},en:{E:12,A:8,O:7.5,I:7,U:3,T:9,N:7,S:7,R:6.5,H:5,L:5,D:4,C:3.5,M:3,P:3,G:3,B:2,F:2,Y:2,W:2,K:1.6,V:1,X:.3,Z:.3,J:.3,Q:.2}};
 /* ---- γλώσσα ---- */
