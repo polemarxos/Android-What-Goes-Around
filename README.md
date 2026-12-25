@@ -4,10 +4,10 @@
 
 [Ελληνικά](#ελληνικά) · [English](#english)
 
-<p><img src="screens/1.jpg" width="24%" alt="Menu: players, bots, language">
-<img src="screens/2.jpg" width="24%" alt="The board, the host and the 3D wheel">
-<img src="screens/3.jpg" width="24%" alt="Quick puzzle: first to tap answers">
-<img src="screens/4.jpg" width="24%" alt="Picking a letter, in English"></p>
+<p><img src="hub/screens/1.jpg" width="24%" alt="The board, the host and the 3D wheel">
+<img src="hub/screens/2.jpg" width="24%" alt="Picking a letter">
+<img src="hub/screens/3.jpg" width="24%" alt="Quick puzzle: first to tap answers">
+<img src="hub/screens/en1.jpg" width="24%" alt="The game in English"></p>
 
 ## Ελληνικά
 
@@ -19,7 +19,7 @@
 - Γρήγορος γρίφος, γύροι και τελικός με φακέλους
 - Παίζεται χωρίς ίντερνετ, χωρίς διαφημίσεις
 
-**Εγκατάσταση:** κατέβασε το `WhatGoesAround.apk` από τις [εκδόσεις](../../releases/latest). Θέλει Android 8 ή νεότερο.
+**Εγκατάσταση:** κατέβασε το `WhatGoesAround.apk` από τις [εκδόσεις](../../releases/latest). Θέλει Android 8 ή νεότερο. Μετά ενημερώνεται μόνο του.
 
 ## English
 
@@ -31,13 +31,13 @@ A word game with a wheel. Spin, call a letter, and solve the hidden phrase befor
 - Quick puzzles, rounds and a final with envelopes
 - Works offline, no ads
 
-**Install:** get `WhatGoesAround.apk` from [Releases](../../releases/latest). Needs Android 8 or newer.
+**Install:** get `WhatGoesAround.apk` from [Releases](../../releases/latest). Needs Android 8 or newer. After that it updates itself.
 
 ## How it is made
 - `web/` is the whole game: one HTML page and three.js r128 (MIT). `tools/page.py` packs it into a single file
-- `app/` is a small Android app in Java that shows it
+- `app/` is a small Android app in Java that shows it, with the self update
 - `art/` has the Blender scripts for the icon, the host's faces and the studio
-- `version.txt` holds the version name and code. Every push builds an APK, and on `main` a new version gets a release
+- `version.txt` holds the version name and code, `changelog.json` what is new. Every push builds an APK, and on `main` a new version gets a release and `hub/feed.json`
 - Fonts: Sofia Sans, SIL Open Font License (`web/fonts/OFL.txt`)
 
 Repository secrets: `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS` (key alias `whatgoesaround`).

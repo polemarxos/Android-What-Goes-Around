@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     branches: ['**']
-    paths-ignore: ['*.md']
+    paths-ignore: ['hub/**', '*.md']
   workflow_dispatch:
 permissions:
   contents: write
@@ -42,3 +42,7 @@ jobs:
         run: |
           if [ -z "$WGA_KEYSTORE" ] || gh release view "v$V" > /dev/null 2>&1; then exit 0; fi
           gh release create "v$V" dist/WhatGoesAround.apk --target "$GITHUB_SHA" --title "What Goes Around $V" --notes-file notes.md
+          # the game and Agora read this file to see that there is a new version
+          printf '{"versionCode": %s, "versionName": "%s", "apk": "https://github.com/%s/releases/download/v%s/WhatGoesAround.apk"}\n' "$(sed -n 2p version.txt | tr -d '\r ')" "$V" "$GITHUB_REPOSITORY" "$V" > hub/feed.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hub/feed.json; git diff --cached --quiet || { git commit -qm "Feed: $V [skip ci]"; git pull -q --rebase origin main; git push -q origin HEAD:main; }

@@ -1,0 +1,22 @@
+[
+  {
+    "version": "0.3.0",
+    "date": "2026-12-25",
+    "changes": [
+      "The game now finds and installs its own updates. You can also check from Rules and wedges."
+    ],
+    "changes_el": [
+      "Το παιχνίδι βρίσκει και βάζει μόνο του τις νέες εκδόσεις. Μπορείς να ψάξεις και από τους Κανόνες."
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "date": "2026-12-25",
+    "changes": [
+      "First public version: a 3D wheel with 19 special wedges, up to 3 players or bots, Greek and English."
+    ],
+    "changes_el": [
+      "Πρώτη δημόσια έκδοση: 3D τροχός με 19 ειδικές λωρίδες, ως 3 παίκτες ή bots, ελληνικά και αγγλικά."
+    ]
+  }
+]

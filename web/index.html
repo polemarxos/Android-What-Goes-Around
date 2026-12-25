@@ -316,7 +316,7 @@ const say=t=>{$('msg').textContent=t;$('host').className=t?'':'off'};
 /* παρουσιαστής */
 const FACE={talk:'img/talk.webp',spin:'img/spin.webp',happy:'img/happy.webp',sad:'img/sad.webp',shock:'img/shock.webp',think:'img/think.webp'};const fc=(n,cl='')=>{const f=$('face');f.style.backgroundImage=`url(${FACE[n]})`;f.className='';void f.offsetWidth;f.className=cl};
 for(const k in FACE){const i=new Image;i.src=FACE[k]}
-const chips=p=>[[p.w,tr('Μπαλαντέρ','Wild card')],[p.s2,'2η'+(p.s2>1?'×'+p.s2:'')],[p.jack,tr('Τζάκποτ','Jackpot')],[p.x2&&!p.jack,'×2'],[p.gift,tr('Δώρο','Gift')],[p.steal!=null,tr('ΦΠΤ','Steal')],[p.b2,'+2000']].filter(x=>x[0]).map(x=>`<u>${x[1]}</u>`).join('');
+const chips=p=>[[p.w,tr('Μπαλαντέρ','Wild card')],[p.s2,tr('2η','2nd')+(p.s2>1?'×'+p.s2:'')],[p.jack,tr('Τζάκποτ','Jackpot')],[p.x2&&!p.jack,'×2'],[p.gift,tr('Δώρο','Gift')],[p.steal!=null,tr('ΦΠΤ','Steal')],[p.b2,'+2000']].filter(x=>x[0]).map(x=>`<u>${x[1]}</u>`).join('');
 function players(){$('pl').innerHTML=G.pl.map((p,i)=>`<section class="p ${i===G.cur?'on':''} ${mood[i]>0?'up':mood[i]<0?'dn':''}">${dot(p.c)}<i>${esc(p.name)}${p.bot?`<s title="bot">${[0,1,2].map(k=>`<b class="${k<=p.lv?'l':''}"></b>`).join('')}</s>`:''}</i><strong>${eur(G.fin?p.bank:p.pts)}</strong><small>${G.fin?'':tr('Σύνολο ','Total ')+eur(p.bank)}</small><div>${chips(p)}</div></section>`).join('')}
 const left=v=>[...AB].filter(c=>isV(c)===v&&!G.used.includes(c));
 const me=()=>G.pl[G.cur],human=()=>G&&!me().bot;
@@ -467,12 +467,31 @@ function menu(){const s=load('game2',null),T=[['h',tr('Άνθρωπος','Human'
  $('box').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{keep();const s=opt.s[b.dataset.g];do s.c=(s.c+1)%PC.length;while(opt.s.some(o=>o!==s&&o.c===s.c));store('opt3',opt);re()});
  $('box').querySelectorAll('[data-ln]').forEach(b=>b.onclick=()=>{keep();lang(b.dataset.ln);store('ln',LN);home()});
  $('box').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{keep();opt.len=+b.dataset.l;store('opt3',opt);re()});
- $('ru').onclick=()=>{keep();show(`<h2>${tr(`Πώς παίζεται`,`How to play`)}</h2>${RULES()}<button class="b r" id="go">${tr(`Εντάξει`,`Got it`)}</button>`);$('go').onclick=menu};$('go').onclick=()=>{keep();start()};
+ $('ru').onclick=()=>{keep();show(`<h2>${tr(`Πώς παίζεται`,`How to play`)}</h2>${RULES()}<button class="b r" id="go">${tr(`Εντάξει`,`Got it`)}</button>${UP?`<button class="b" id="uq">${tr('Έλεγχος για νέα έκδοση','Check for a new version')}</button><p class="hint" id="uv" style="margin:10px 0 0;text-align:center">${tr('Έκδοση','Version')} ${UP.version()}</p>`:''}`);if($('uq'))$('uq').onclick=()=>{$('uq').disabled=true;updCheck2()};$('go').onclick=menu};$('go').onclick=()=>{keep();start()};
  if(s)$('rs').onclick=()=>{if(s.ln&&s.ln!==LN)lang(s.ln);G=s;mood=[0,0,0];close();if(s.stage==='toss')return toss();if(s.stage==='fin')return finals();setPhrase(s.ph);setRing();title();if(s.stage==='done'){cells.forEach(c=>c.o=1);mode='wait';refresh();return roundEnd()}turn()}}
 // το «πίσω» του Android
-window.BACKKEY=()=>{if(!G){if($('ru'))return false;menu();return true}if($('mn')&&dlg()&&$('box').querySelector('h2')?.textContent===tr('Παύση','Paused')){close();return true}if(!dlg())$('hlp').onclick();return true};
+window.BACKKEY=()=>{if(!G){if($('ru'))return false;upOn=0;menu();return true}if($('mn')&&dlg()&&$('box').querySelector('h2')?.textContent===tr('Παύση','Paused')){close();return true}if(!dlg())$('hlp').onclick();return true};
 document.addEventListener('visibilitychange',()=>{try{document.hidden?ac?.suspend():ac?.resume()}catch{}});
 $('hlp').onclick=()=>{if(dlg()||!G)return;show(`<h2>${tr(`Παύση`,`Paused`)}</h2><button class="b r" id="go">${tr(`Πίσω στο παιχνίδι`,`Back to the game`)}</button><button class="b" id="mn" style="margin-bottom:18px">${tr(`Αρχικό μενού`,`Main menu`)}</button>${RULES()}`);$('go').onclick=close;$('mn').onclick=home};
+/* ---- νέα έκδοση: μόνο στην εφαρμογή. Κοιτάει το hub/feed.json στο GitHub όταν ανοίγει και κάθε λίγες ώρες, ρωτάει μόνο στο αρχικό μενού ---- */
+const UP=window.Droid&&window.Droid.update?window.Droid:null,UPRAW='https://raw.githubusercontent.com/polemarxos/Android-What-Goes-Around/main/';let upAt=0,upOn=0,upF=null;
+const upGet=async f=>{const c=new AbortController,t=setTimeout(()=>c.abort(),30000);try{const r=await fetch(UPRAW+f+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store',signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
+const upMenu=()=>!G&&!!$('ru')&&!document.hidden&&!/INPUT|SELECT/.test(document.activeElement?.tagName),upCalm=f=>{if(upMenu())f();else setTimeout(()=>upCalm(f),2000)};
+async function updCheck(asked){let f;try{f=await upGet('hub/feed.json');upAt=Date.now()}catch{return tr('Δεν βρίσκω το GitHub. Έλεγξε το ίντερνετ.','Can’t reach GitHub. Check your internet.')}
+ if(!(+f.versionCode>UP.code())||!/^https:/.test(f.apk||''))return tr('Έχεις την πιο νέα έκδοση','You have the newest version')+' ('+UP.version()+')';
+ if(!asked){const l=load('later',{});if(l.c===f.versionCode&&Date.now()-l.t<20*36e5)return}
+ let w=[];try{const l=await upGet('changelog.json'),i=l.findIndex(v=>v.version===UP.version());w=(i<0?l.slice(0,1):l.slice(0,i)).flatMap(v=>(LN==='en'?v.changes:v.changes_el)||v.changes).slice(0,5)}catch{}
+ const ask=()=>{upOn=1;show(`<h2>${tr('Νέα έκδοση','New version')} ${esc(f.versionName)}</h2>${w.length?`<ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<button class="b r" id="go">${tr('Ενημέρωση','Update')}</button><button class="b" id="no">${tr('Αργότερα','Later')}</button>`);$('go').onclick=()=>upGo(f);$('no').onclick=()=>{store('later',{c:f.versionCode,t:Date.now()});upNo()}};
+ if(asked){if($('uq'))ask()}else upCalm(()=>{if(!upOn)ask()})}
+const upNo=()=>{upOn=0;menu()},updCheck2=async()=>{const m=await updCheck(1);if($('uq'))$('uq').disabled=false;if(m&&$('uv'))$('uv').textContent=m};
+function upGo(f){upF=f;upBox(tr('Κατεβαίνει…','Downloading…'),0);UP.update(f.apk)}
+function upBox(t,pc,b){upOn=1;show(`<h2>${tr('Ενημέρωση','Update')}</h2><p id="upt">${t}</p>${pc==null?'':'<div style="height:14px;border-radius:7px;background:#dbe5f7;overflow:hidden"><i id="upb" style="display:block;height:100%;width:0;background:var(--red)"></i></div>'}${b?`<button class="b r" id="go">${b}</button>`:''}<button class="b" id="no">${tr('Κλείσιμο','Close')}</button>`);if(b)$('go').onclick=()=>upGo(upF);$('no').onclick=upNo}
+window.UPDATED=(s,n)=>{if(s==='get'){if(upOn&&$('upb')){$('upb').style.width=n+'%';$('upt').textContent=tr('Κατεβαίνει…','Downloading…')+' '+n+'%'}return}if(G)return;const again=tr('Ξανά','Try again');
+ if(s==='allow')upBox(tr('Το Android θέλει μία φορά την άδειά σου. Άναψε το «Να επιτρέπεται από αυτή την πηγή», γύρνα πίσω και πάτα Συνέχεια.','Android needs your permission once. Turn on “Allow from this source”, come back and tap Continue.'),null,tr('Συνέχεια','Continue'));
+ if(s==='install')upBox(tr('Πάτα «Ενημέρωση» στο παράθυρο του Android. Μετά ξανάνοιξε το παιχνίδι.','Tap “Update” in Android’s window. Then open the game again.'));
+ if(s==='no')upBox(tr('Η εγκατάσταση σταμάτησε. Μπορείς να την κάνεις όποτε θέλεις.','The installation stopped. You can do it any time.'),null,again);
+ if(s==='err')upBox(tr('Κάτι δεν πήγε καλά. Δοκίμασε ξανά με καλό ίντερνετ.','Something went wrong. Try again with good internet.'),null,again)};
+if(UP){setTimeout(()=>updCheck(),4000);setInterval(()=>{if(!upOn&&Date.now()-upAt>6*36e5)updCheck()},6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!upOn&&Date.now()-upAt>36e5)updCheck()})}
 home();
 }
 </script></body></html>
