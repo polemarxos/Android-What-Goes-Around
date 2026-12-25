@@ -14,10 +14,11 @@
 Παιχνίδι λέξεων με τροχό. Γύρνα, πες ένα γράμμα, βρες την κρυμμένη φράση πριν σε προλάβουν οι άλλοι.
 
 - **3D τροχός** που τον γυρνάς με το δάχτυλο, με 19 ειδικές λωρίδες που αλλάζουν σε κάθε γύρο
-- **Ως 3 παίκτες στο ίδιο κινητό**, ή bots σε 3 επίπεδα δυσκολίας
+- **Ως 3 παίκτες**: στο ίδιο κινητό, από διαφορετικά κινητά online ή στο ίδιο Wi‑Fi, ή bots σε 3 επίπεδα δυσκολίας
+- Online με λίστα δωματίων, και με κωδικό αν θέλεις
 - **Ελληνικά και αγγλικά**, 166 φράσεις στην κάθε γλώσσα
 - Γρήγορος γρίφος, γύροι και τελικός με φακέλους
-- Παίζεται χωρίς ίντερνετ, χωρίς διαφημίσεις
+- Παίζεται και χωρίς ίντερνετ, χωρίς διαφημίσεις
 
 **Εγκατάσταση:** κατέβασε το `WhatGoesAround.apk` από τις [εκδόσεις](../../releases/latest). Θέλει Android 8 ή νεότερο. Μετά ενημερώνεται μόνο του.
 
@@ -26,10 +27,11 @@
 A word game with a wheel. Spin, call a letter, and solve the hidden phrase before the others do.
 
 - **3D wheel** you spin with your finger, with 19 special wedges that change every round
-- **Up to 3 players on one phone**, or bots at 3 difficulty levels
+- **Up to 3 players**: on one phone, on different phones online or on the same Wi‑Fi, or bots at 3 difficulty levels
+- Online with a list of rooms, and a password if you like
 - **Greek and English**, 166 phrases in each
 - Quick puzzles, rounds and a final with envelopes
-- Works offline, no ads
+- Also works offline, no ads
 
 **Install:** get `WhatGoesAround.apk` from [Releases](../../releases/latest). Needs Android 8 or newer. After that it updates itself.
 
