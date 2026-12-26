@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.6.0",
+    "date": "2026-12-26",
+    "changes": [
+      "Over 1,000 new phrases in each language, more than 1,200 in all",
+      "New categories: one word, fairy tale, sports and games, weather and nature, things we say all the time",
+      "The rules now say that you keep the second chance until you use it"
+    ],
+    "changes_el": [
+      "Πάνω από 1.000 νέες φράσεις σε κάθε γλώσσα, περισσότερες από 1.200 συνολικά",
+      "Νέες κατηγορίες: ζώα, μία λέξη, παραμύθια, τόποι στον κόσμο, παιχνίδια και σπορ, φύση και καιρός, γιορτές, αυτά που λέμε συχνά",
+      "Οι κανόνες γράφουν ότι η 2η ευκαιρία σού μένει μέχρι να τη χρησιμοποιήσεις"
+    ]
+  },
+  {
     "version": "0.5.1",
     "date": "2026-12-26",
     "changes": [
