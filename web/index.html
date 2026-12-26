@@ -219,7 +219,7 @@ Q:{t:'?',n:tr('Ερωτηματικό','Mystery'),c:'#b3a2c7',d:tr(`${LOW} € �
 E:{t:'!',n:tr('Θαυμαστικό','Risk it'),c:'#c5281f',d:tr('Ρισκάρεις; Τζάκποτ (διπλά λεφτά και 500 € αν λύσεις) ή χρεοκοπία.','Feeling brave? Jackpot (double money plus 500 € if you solve) or bankrupt.')},
 H:{t:'−50%|',n:'−50%',c:'#6b7280',d:tr('Χάνεις τα μισά λεφτά του γύρου και τη σειρά σου.','You lose half of this round’s money and your turn.')},
 O:{t:'BONUS|2000',n:'Bonus 2000',c:'#b8860b',d:tr(`${LOW} € το γράμμα και 2.000 € παραπάνω αν λύσεις τον τελικό.`,`${LOW} € a letter, plus 2,000 € extra if you solve the final.`)},
-S:{t:tr('2η ΕΥΚΑΙΡΙΑ','2ND CHANCE'),n:tr('2η ευκαιρία','Second chance'),c:'#f8d84e',d:tr(`${LOW} € το γράμμα και σε σώζει από ένα λάθος και από ένα «Χάνεις σειρά». Σου μένει μέχρι να τη χρησιμοποιήσεις.`,`${LOW} € a letter, and it saves you from one mistake and one “Lose a turn”. You keep it until you use it.`)},
+S:{t:tr('2η ΕΥΚΑΙΡΙΑ','2ND CHANCE'),n:tr('2η ευκαιρία','Second chance'),c:'#f8d84e',d:tr(`Την παίρνεις μόλις πέσεις πάνω της. ${LOW} € το γράμμα, και σε σώζει από ένα λάθος και από ένα «Χάνεις σειρά». Σου μένει μέχρι να τη χρησιμοποιήσεις.`,`It’s yours as soon as you land on it. ${LOW} € a letter, and it saves you from one mistake and one “Lose a turn”. You keep it until you use it.`)},
 D:{t:tr('2|ΣΥΜΦΩΝΑ','2|LETTERS'),n:tr('Δύο σύμφωνα','Two consonants'),c:'#e0670c',d:tr(`Λες δύο σύμφωνα, ${LOW} € το γράμμα. Φτάνει να υπάρχει το ένα.`,`Call two consonants, ${LOW} € a letter. Only one has to be there.`)},
 V:{t:tr('ΔΩΡΕΑΝ|ΦΩΝΗΕΝ','FREE|VOWEL'),n:tr('Δωρεάν φωνήεν','Free vowel'),c:'#7cb518',d:tr('Λες ένα φωνήεν χωρίς να πληρώσεις. Αν δεν υπάρχει, χάνεις σειρά.','Call a vowel for free. If it isn’t there, you lose your turn.')},
 G:{t:tr('ΔΩΡΟ','GIFT'),n:tr('Δώρο','Gift'),c:'#00b050',d:tr(`${LOW} € το γράμμα και ένα δώρο ως 600 €. Το κρατάς αν λύσεις τον γρίφο.`,`${LOW} € a letter and a gift worth up to 600 €. Solve the puzzle to keep it.`)},
@@ -424,6 +424,8 @@ async function doSpin(v=12){if(busy||spinning)return;const g=G,p=me();busy=true;
  fc('talk');if(sp.k){card(sp.k);fx.spec();say(who+INFO[sp.k].n)}
  switch(sp.k){
   case'B':return bust();
+  // τη 2η ευκαιρία την παίρνεις μόλις πέσεις πάνω της, άρα σώζει και από το λάθος στο ίδιο γύρισμα
+  case'S':p.s2=(p.s2||0)+1;p.sw=(p.sw||0)+1;players();say(who+tr('Πήρες 2η ευκαιρία!','You got a second chance!'));break;
   case'Z':spent(i);return bust(true);
   case'L':if(p.s2)return saved('s2');fx.bad();buzz(150);fc('sad');return next();
   case'H':p.pts=Math.round(p.pts/10)*5;fx.bad();fc('sad');return next();
@@ -437,7 +439,7 @@ async function doSpin(v=12){if(busy||spinning)return;const g=G,p=me();busy=true;
 function letter(v){busy=false;const p=me();if(p.bot)return guess(pickBot(v));mode=v?'vow':'cons';if(G.sp?.k)say(nm()+(v?tr('Διάλεξε φωνήεν.','Pick a vowel.'):G.sp.risk?tr(`Διάλεξε σύμφωνο. Μένουν ${G.sp.risk}.`,`Pick a consonant. ${G.sp.risk} to go.`):G.sp.k==='D'?(G.sp.n?tr('Διάλεξε το δεύτερο σύμφωνο.','Pick the second consonant.'):tr('Διάλεξε το πρώτο σύμφωνο.','Pick the first consonant.')):tr(`Διάλεξε σύμφωνο. ${eur(G.sp.val)} το γράμμα.`,`Pick a consonant. ${eur(G.sp.val)} a letter.`)));ui()}
 async function guess(ch){if(busy||!ch)return;const g=G,p=me(),vow=isV(ch),sp=G.sp||{},k=sp.k,pay=vow&&!sp.free&&k!=='C';busy=true;mode='wait';const n=cells.filter(c=>c.ch===ch).length;G.used.push(ch);
  let add=0;if(n){if(pay)p.pts-=COST;if(!vow){add=sp.val*n;p.pts+=add}mood[G.cur]=1;for(let i=0;i<Math.min(n,6);i++)setTimeout(()=>fx.ding(i*2),i*110)}else{fx.bad();buzz(120)}fc(n?'happy':'sad',n?'hop':'');
- refresh(ch);say(n?`${n===1?tr('Ένα','One'):n} ${ch}!${add?` +${eur(add)}`:pay?` −${eur(COST)}`:''}`:tr(`Δεν υπάρχει ${ch}.`,`No ${ch}.`));await sleep(1300);if(!alive(g))return;mood[G.cur]=0;
+ refresh(ch);say(n?`${n===1?tr('Ένα','One'):n} ${ch}!${add?` +${eur(add)}`:pay?` −${eur(COST)}`:''}`:tr(`Δεν υπάρχει ${ch}.`,`No ${ch}.`));await sleep(1300);if(!alive(g))return;mood[G.cur]=0;if(k==='S')spent(sp.i);
  if(!hidden().length)return won();
  if(k==='D'||k==='C'){sp.n++;sp.hit=sp.hit||n;const more=sp.n<2&&(k==='D'?left(false).length:left(true).length);if(more){players();return letter(k==='C')}return sp.hit?turn():next()}
  if(!n){if(k==='F'){say(tr('Free Spin: δεν χάνεις τη σειρά σου!','Free Spin: you keep your turn!'));await sleep(1300);if(alive(g))turn();return}return miss()}
@@ -445,7 +447,6 @@ async function guess(ch){if(busy||!ch)return;const g=G,p=me(),vow=isV(ch),sp=G.s
  const got=async t=>{mood[G.cur]=1;fx.spec();players();say(t);await sleep(1700);if(alive(g))mood[G.cur]=0};
  switch(k){
   case'W':p.w=1;spent(sp.i);await got(tr('Πήρες τον μπαλαντέρ για τον τελικό!','You got the wild card for the final!'));break;
-  case'S':p.s2=(p.s2||0)+1;p.sw=(p.sw||0)+1;spent(sp.i);await got(tr('Πήρες 2η ευκαιρία!','You got a second chance!'));break;
   case'O':p.b2=1;spent(sp.i);await got(tr('Πήρες το Bonus 2000 για τον τελικό!','You got Bonus 2000 for the final!'));break;
   case'X':p.x2=1;await got(tr('Λύσε τον γρίφο για διπλά λεφτά!','Solve the puzzle for double money!'));break;
   case'G':p.gift=GIFTS[rnd(GIFTS.length)];spent(sp.i);await got(tr(`Δώρο: ${p.gift[0]}, ${eur(p.gift[1])}. Λύσε για να το κρατήσεις!`,`Gift: ${p.gift[0]}, ${eur(p.gift[1])}. Solve to keep it!`));break;

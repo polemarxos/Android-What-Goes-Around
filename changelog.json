@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.6.1",
+    "date": "2026-12-26",
+    "changes": [
+      "Fixed: you now get the second chance as soon as you land on it, so it also saves you if you miss on that same spin"
+    ],
+    "changes_el": [
+      "Διόρθωση: τη 2η ευκαιρία την παίρνεις μόλις πέσεις πάνω της, άρα σε σώζει και αν κάνεις λάθος στο ίδιο γύρισμα"
+    ]
+  },
+  {
     "version": "0.6.0",
     "date": "2026-12-26",
     "changes": [
