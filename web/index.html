@@ -181,7 +181,7 @@ Q:{t:'?',n:tr('Ερωτηματικό','Mystery'),c:'#b3a2c7',d:tr(`${LOW} € �
 E:{t:'!',n:tr('Θαυμαστικό','Risk it'),c:'#c5281f',d:tr('Ρισκάρεις; Τζάκποτ (διπλά λεφτά και 500 € αν λύσεις) ή χρεοκοπία.','Feeling brave? Jackpot (double money plus 500 € if you solve) or bankrupt.')},
 H:{t:'−50%|',n:'−50%',c:'#6b7280',d:tr('Χάνεις τα μισά λεφτά του γύρου και τη σειρά σου.','You lose half of this round’s money and your turn.')},
 O:{t:'BONUS|2000',n:'Bonus 2000',c:'#b8860b',d:tr(`${LOW} € το γράμμα και 2.000 € παραπάνω αν λύσεις τον τελικό.`,`${LOW} € a letter, plus 2,000 € extra if you solve the final.`)},
-S:{t:tr('2η ΕΥΚΑΙΡΙΑ','2ND CHANCE'),n:tr('2η ευκαιρία','Second chance'),c:'#f8d84e',d:tr(`${LOW} € το γράμμα και σε σώζει από ένα «Χάνεις σειρά».`,`${LOW} € a letter, and it saves you from one “Lose a turn”.`)},
+S:{t:tr('2η ΕΥΚΑΙΡΙΑ','2ND CHANCE'),n:tr('2η ευκαιρία','Second chance'),c:'#f8d84e',d:tr(`${LOW} € το γράμμα και σε σώζει από ένα λάθος και από ένα «Χάνεις σειρά».`,`${LOW} € a letter, and it saves you from one mistake and one “Lose a turn”.`)},
 D:{t:tr('2|ΣΥΜΦΩΝΑ','2|LETTERS'),n:tr('Δύο σύμφωνα','Two consonants'),c:'#e0670c',d:tr(`Λες δύο σύμφωνα, ${LOW} € το γράμμα. Φτάνει να υπάρχει το ένα.`,`Call two consonants, ${LOW} € a letter. Only one has to be there.`)},
 V:{t:tr('ΔΩΡΕΑΝ|ΦΩΝΗΕΝ','FREE|VOWEL'),n:tr('Δωρεάν φωνήεν','Free vowel'),c:'#7cb518',d:tr('Λες ένα φωνήεν χωρίς να πληρώσεις. Αν δεν υπάρχει, χάνεις σειρά.','Call a vowel for free. If it isn’t there, you lose your turn.')},
 G:{t:tr('ΔΩΡΟ','GIFT'),n:tr('Δώρο','Gift'),c:'#00b050',d:tr(`${LOW} € το γράμμα και ένα δώρο ως 600 €. Το κρατάς αν λύσεις τον γρίφο.`,`${LOW} € a letter and a gift worth up to 600 €. Solve the puzzle to keep it.`)},
@@ -328,7 +328,7 @@ const say=t=>{nDirtyUp();$('msg').textContent=t;$('host').className=t?'':'off'};
 /* παρουσιαστής */
 const FACE={talk:'img/talk.webp',spin:'img/spin.webp',happy:'img/happy.webp',sad:'img/sad.webp',shock:'img/shock.webp',think:'img/think.webp'};const fc=(n,cl='')=>{if(N?.host){N.fc=[n,cl];nDirtyUp()}const f=$('face');f.style.backgroundImage=`url(${FACE[n]})`;f.className='';void f.offsetWidth;f.className=cl};
 for(const k in FACE){const i=new Image;i.src=FACE[k]}
-const chips=p=>[[p.w,tr('Μπαλαντέρ','Wild card')],[p.s2,tr('2η','2nd')+(p.s2>1?'×'+p.s2:'')],[p.jack,tr('Τζάκποτ','Jackpot')],[p.x2&&!p.jack,'×2'],[p.gift,tr('Δώρο','Gift')],[p.steal!=null,tr('ΦΠΤ','Steal')],[p.b2,'+2000']].filter(x=>x[0]).map(x=>`<u>${x[1]}</u>`).join('');
+const chips=p=>[[p.w,tr('Μπαλαντέρ','Wild card')],[p.s2||p.sw,tr('2η','2nd')+(p.s2&&p.sw?p.s2>1&&p.sw>1?'×2':'':p.sw?tr(' λάθος',' mistake'):tr(' σειρά',' turn'))],[p.jack,tr('Τζάκποτ','Jackpot')],[p.x2&&!p.jack,'×2'],[p.gift,tr('Δώρο','Gift')],[p.steal!=null,tr('ΦΠΤ','Steal')],[p.b2,'+2000']].filter(x=>x[0]).map(x=>`<u>${x[1]}</u>`).join('');
 function players(){nDirtyUp();$('pl').innerHTML=G.pl.map((p,i)=>`<section class="p ${i===G.cur?'on':''} ${mood[i]>0?'up':mood[i]<0?'dn':''}">${dot(p.c)}<i>${esc(p.name)}${p.bot||p.lost?`<s title="bot">${[0,1,2].map(k=>`<b class="${k<=p.lv?'l':''}"></b>`).join('')}</s>`:''}</i><strong>${eur(G.fin?p.bank:p.pts)}</strong><small>${G.fin?'':tr('Σύνολο ','Total ')+eur(p.bank)}</small><div>${chips(p)}</div></section>`).join('')}
 const left=v=>[...AB].filter(c=>isV(c)===v&&!G.used.includes(c));
 const me=()=>G.pl[G.cur],human=()=>G&&!me().bot&&mine(G.cur);
@@ -354,7 +354,7 @@ function timer(sec,label,end){clearInterval(clk);const g=G,t=Date.now()+sec*1000
 function phrase(short){let u=load('seen'+tr('','_en'),[]);const ok=i=>!short||norm(POOL[i].t).replace(/ /g,'').length<=16,all=POOL.map((x,i)=>i).filter(ok);let p=all.filter(i=>!u.includes(i));if(!p.length){u=u.filter(i=>!ok(i));p=all}const i=p[rnd(p.length)];store('seen'+tr('','_en'),[...u,i]);return i}
 function setPhrase(i){G.ph=i;cells=layout(POOL[i].t).out;$('cat').textContent=POOL[i].c}
 const clean=p=>Object.assign(p,{pts:0,x2:0,jack:0,gift:null,steal:null});
-function newGame(seats,len){G={ln:LN,pl:seats.map(s=>clean({...s,bank:0,w:0,s2:0,b2:0})),cur:0,start:rnd(seats.length),round:0,used:[],off:[],len,w:0,key:Date.now()};close();G.pl.length>1?toss():nextRound()}
+function newGame(seats,len){G={ln:LN,pl:seats.map(s=>clean({...s,bank:0,w:0,s2:0,sw:0,b2:0})),cur:0,start:rnd(seats.length),round:0,used:[],off:[],len,w:0,key:Date.now()};close();G.pl.length>1?toss():nextRound()}
 const title=()=>$('rnd').textContent=G.fin?tr('Τελικός','Final'):G.toss?tr('Γρήγορος γρίφος','Quick puzzle'):G.ex?'Express!':tr(`Γύρος ${G.round} από ${G.len}`,`Round ${G.round} of ${G.len}`);
 /* γρήγορος γρίφος: ανοίγουν γράμματα, όποιος προλάβει πατάει */
 async function toss(){fc('talk');const g=G,T=G.toss={out:[]};G.stage='toss';if(N)N.dlg=null;G.used=[];G.cur=-1;mood=[0,0,0];typed=[];busy=false;mode='toss';setPhrase(phrase(true));keepG();G.cur=0;setRing();title();card();
@@ -377,7 +377,9 @@ function turn(){if(me().lost){me().bot=true;me().lv=1}fc(me().bot?'think':'talk'
  say(G.ex?n+tr('Express! Πες σύμφωνο ή λύσε. Με ένα λάθος χρεοκοπείς.','Express! Call a consonant or solve. One mistake and you’re bankrupt.'):!hiddenCons()?n+(n?tr('έμειναν μόνο φωνήεντα. Βρες τη φράση!','only vowels left. Solve the phrase!'):tr('Έμειναν μόνο φωνήεντα. Βρες τη φράση!','Only vowels left. Solve the phrase!')):many?tr(`${me().name}, σειρά σου. Γύρνα τον τροχό!`,`${me().name}, your turn. Spin the wheel!`):tr('Σειρά σου. Σύρε τον τροχό ή πάτα «Γύρνα!»','Your turn. Swipe the wheel or tap “Spin!”'))}
 async function next(){const g=G,i=G.cur;busy=true;mode='wait';mood[i]=-1;refresh();await sleep(1700);if(!alive(g))return;mood=[0,0,0];G.ex=null;G.cur=(i+1)%G.pl.length;turn()}
 function bust(plus){fc('shock','hop');const p=me();fx.bust();buzz([80,60,200]);clean(p);p.b2=0;if(plus)p.w=0;return next()}
-const miss=()=>{if(G.ex||G.sp?.risk){say(tr('Λάθος! Χρεοκοπία.','Wrong! Bankrupt.'));return bust()}return next()};
+const miss=()=>{if(G.ex||G.sp?.risk){say(tr('Λάθος! Χρεοκοπία.','Wrong! Bankrupt.'));return bust()}return me().sw?saved('sw'):next()};
+/* 2η ευκαιρία: σώζει μία φορά από λάθος (sw) και μία φορά από «Χάνεις σειρά» (s2) */
+async function saved(k){const g=G,p=me();busy=true;mode='wait';p[k]--;mood[G.cur]=1;fc('happy','hop');fx.spec();say((p.bot||net()?p.name+': ':'')+(k==='sw'?tr('η 2η ευκαιρία σβήνει το λάθος! Παίζεις ξανά.','the second chance wipes out the mistake! Go again.'):tr('η 2η ευκαιρία σώζει τη σειρά! Παίζεις ξανά.','the second chance saves the turn! Go again.')));refresh();await sleep(2000);if(!alive(g))return;mood[G.cur]=0;turn()}
 const spent=i=>{G.off.push(i);const g=glow;setRing();glow=g;draw()};
 async function doSpin(v=12){if(busy||spinning)return;const g=G,p=me();busy=true;mode='spin';ui();say(tr('Γυρίζει…','Round and round…'));fc('spin','whirl');const i=await spin(v);if(!alive(g))return;const x=ring[i],who=p.bot||net()?p.name+': ':'';
  const sp=G.sp={k:typeof x==='string'?x:'',val:typeof x==='number'?x:LOW,i,n:0};mode='wait';
@@ -385,7 +387,7 @@ async function doSpin(v=12){if(busy||spinning)return;const g=G,p=me();busy=true;
  switch(sp.k){
   case'B':return bust();
   case'Z':spent(i);return bust(true);
-  case'L':if(p.s2){p.s2--;mood[G.cur]=1;players();say(who+tr('η 2η ευκαιρία σώζει τη σειρά!','second chance saves the turn!'));await sleep(2000);if(!alive(g))return;mood[G.cur]=0;return turn()}fx.bad();buzz(150);fc('sad');return next();
+  case'L':if(p.s2)return saved('s2');fx.bad();buzz(150);fc('sad');return next();
   case'H':p.pts=Math.round(p.pts/10)*5;fx.bad();fc('sad');return next();
   case'T':{await sleep(1500);if(!alive(g))return;const h=hidden(),c=h[rnd(h.length)].ch;G.used.push(c);spent(i);fx.ding(4);refresh(c);say(tr(`Ο ντετέκτιβ ανοίγει το ${c}.`,`The detective reveals ${c}.`));await sleep(1600);if(alive(g))hidden().length?turn():won();return}
   case'V':if(!hiddenVow()){say(tr('Δεν έμεινε φωνήεν. Ξαναγύρνα!','No vowels left. Spin again!'));await sleep(1500);if(alive(g))turn();return}sp.free=1;break;
@@ -405,7 +407,7 @@ async function guess(ch){if(busy||!ch)return;const g=G,p=me(),vow=isV(ch),sp=G.s
  const got=async t=>{mood[G.cur]=1;fx.spec();players();say(t);await sleep(1700);if(alive(g))mood[G.cur]=0};
  switch(k){
   case'W':p.w=1;spent(sp.i);await got(tr('Πήρες τον μπαλαντέρ για τον τελικό!','You got the wild card for the final!'));break;
-  case'S':p.s2++;spent(sp.i);await got(tr('Πήρες 2η ευκαιρία!','You got a second chance!'));break;
+  case'S':p.s2=(p.s2||0)+1;p.sw=(p.sw||0)+1;spent(sp.i);await got(tr('Πήρες 2η ευκαιρία!','You got a second chance!'));break;
   case'O':p.b2=1;spent(sp.i);await got(tr('Πήρες το Bonus 2000 για τον τελικό!','You got Bonus 2000 for the final!'));break;
   case'X':p.x2=1;await got(tr('Λύσε τον γρίφο για διπλά λεφτά!','Solve the puzzle for double money!'));break;
   case'G':p.gift=GIFTS[rnd(GIFTS.length)];spent(sp.i);await got(tr(`Δώρο: ${p.gift[0]}, ${eur(p.gift[1])}. Λύσε για να το κρατήσεις!`,`Gift: ${p.gift[0]}, ${eur(p.gift[1])}. Solve to keep it!`));break;
@@ -598,14 +600,14 @@ function pilot(t){if(!G||busy&&!N.askR&&!N.envR||spinning)return;const p=me();if
  const lost=N.pl[G.cur]?.lost,left_=t-N.sigT,max=lost?1500:N.pl[G.cur]?.idle>1?8e3:G.fin&&w==='solve'?9e9:50e3;if(left_<max)return;N.sigT=t;if(N.pl[G.cur])N.pl[G.cur].idle=(N.pl[G.cur].idle||0)+1;
  if(w==='ask')N.askR(9);else if(w==='env')N.envR(rnd(3));else if(w==='act'){if(lost){p.bot=true;p.lv=1;turn()}else if(hiddenCons()&&!G.ex)doSpin(10);else{say(nm()+tr('τέλος χρόνου.','out of time.'));next()}}
  else if(w==='cons'||w==='vow')guess(weigh(left(w==='vow')));else if(w==='pick'){const n=G.picks.filter(isV).length,v=G.picks.length-n>=G.nc;pick(weigh(left(v).filter(c=>!G.picks.includes(c))))}
- else if(w==='solve'){typed=[];G.toss?tossMiss():G.fin?finEnd(false):(say(nm()+tr('τέλος χρόνου.','out of time.')),miss())}}
+ else if(w==='solve'){typed=[];G.toss?tossMiss():G.fin?finEnd(false):(say(nm()+tr('τέλος χρόνου.','out of time.')),next())}}
 function netStart(){if(!N?.host||N.pl.length<2)return;const s=N.pl.map(p=>({name:p.n,c:p.c,bot:false,lv:1}));if(nopt.fill!=='x')while(s.length<3){let c=0;while(s.some(q=>q.c===c))c++;s.push({name:NM.find(n=>!s.some(q=>q.name===n)),c,bot:true,lv:+nopt.fill})}
  N.play=1;N.dlg=null;N.sig='';nAnnounce();upOn=0;newGame(s,N.len);nSend(1)}
 /* η εικόνα του παιχνιδιού. Τα κρυμμένα γράμματα δεν φεύγουν από εδώ */
 const nDirtyUp=()=>{if(!N?.host||!N.play||nDirty)return;nDirty=setTimeout(()=>{nDirty=0;nSend()},45)};
 const nev=e=>{if(N?.host&&N.play){nEv.push(e);nDirtyUp()}};
 function nSend(beat){if(!N?.host||!N.play||!G)return;clearTimeout(nDirty);nDirty=0;const o=cells.map(c=>[c.p,open(c)?c.ch:'']);
- toAll({t:'s',n:++N.seq,g:{pl:G.pl.map(p=>[p.name,p.c,p.bot||p.lost?1:0,p.lv,p.pts,p.bank,p.w,p.s2,p.x2,p.jack,p.b2,p.gift,p.steal]),cur:G.cur,rd:G.round,len:G.len,us:G.used,ex:G.ex?1:0,fin:G.fin?1:0,to:G.toss?G.toss.out:null,pk:G.picks||[],nc:G.nc||3,hc:hiddenCons()?1:0,hv:hiddenVow()?1:0,sp:G.sp?[G.sp.k||'',G.sp.val,G.sp.n||0,G.sp.risk||0,G.sp.free?1:0]:null},
+ toAll({t:'s',n:++N.seq,g:{pl:G.pl.map(p=>[p.name,p.c,p.bot||p.lost?1:0,p.lv,p.pts,p.bank,p.w,p.s2,p.x2,p.jack,p.b2,p.gift,p.steal,p.sw||0]),cur:G.cur,rd:G.round,len:G.len,us:G.used,ex:G.ex?1:0,fin:G.fin?1:0,to:G.toss?G.toss.out:null,pk:G.picks||[],nc:G.nc||3,hc:hiddenCons()?1:0,hv:hiddenVow()?1:0,sp:G.sp?[G.sp.k||'',G.sp.val,G.sp.n||0,G.sp.risk||0,G.sp.free?1:0]:null},
   ring,o,m:mode,b:busy?1:0,ty:mode==='solve'?typed:[],md:mood,msg:$('msg').textContent,fc:N.fc,cd:N.cd||null,cat:$('cat').textContent,rnd:$('rnd').textContent,rot:spinning?null:+rot.toFixed(5),gl:glow,ask:N.askR?N.askQ:null,env:N.envR?1:0,dl:N.dlg,ev:nEv.splice(0),pop:nPop.splice(0)})}
 /* ---- τα άλλα κινητά ---- */
 function nGuestTick(){const t=Date.now();N.k++;if(!N.in){if(N.k%2===1&&N.st==='up')hello();if(t-N.t0>12e3){nStop();netMenu();say(tr('Δεν απάντησε το δωμάτιο.','The room didn’t answer.'))}return}
@@ -620,7 +622,7 @@ function nNext(){while(N&&!N.host&&!spinning&&N.q.length){const m=N.q.shift();tr
 function nSpin(m){const r0=nnum(m.r0,-1e4,1e4),end=nnum(m.e,r0-60,r0+60),T=nnum(m.T,300,6000,4000),me_=N;fc('spin','whirl');spinTo(r0,end,T,end<r0?-1:1).then(()=>{N===me_&&nNext()});N.spT=Date.now()}
 function nApply(s){const g=s.g,was=mode,wasMine=!!G?.pl?.[G.cur]&&human(),ot=typed,first=!N.play;if(!g||!Array.isArray(g.pl)||!g.pl.length)return;if(first){N.play=1;upOn=0;close()}
  const num=(a,b)=>nint(a,0,b??999999),own=Object.hasOwn,let_=c=>typeof c==='string'&&AB.includes(c)&&c.length===1?c:'';
- const pl=g.pl.slice(0,3).map(p=>({name:nstr(p[0],10),c:num(p[1],PC.length-1),bot:!!p[2],lv:num(p[3],2),pts:num(p[4]),bank:num(p[5]),w:num(p[6],9),s2:num(p[7],9),x2:num(p[8],9),jack:num(p[9],9),b2:num(p[10],9),gift:p[11]?[nstr(p[11][0],40),num(p[11][1])]:null,steal:p[12]==null?null:num(p[12],2)}));
+ const pl=g.pl.slice(0,3).map(p=>({name:nstr(p[0],10),c:num(p[1],PC.length-1),bot:!!p[2],lv:num(p[3],2),pts:num(p[4]),bank:num(p[5]),w:num(p[6],9),s2:num(p[7],9),x2:num(p[8],9),jack:num(p[9],9),b2:num(p[10],9),gift:p[11]?[nstr(p[11][0],40),num(p[11][1])]:null,steal:p[12]==null?null:num(p[12],2),sw:num(p[13],9)}));
  N.hc=g.hc;N.hv=g.hv;const sp=g.sp;G={ln:LN,pl,cur:num(g.cur,pl.length-1),round:num(g.rd,9),len:num(g.len,9),used:(g.us||[]).map(let_).filter(Boolean),ex:g.ex?1:null,fin:g.fin?1:0,toss:g.to?{out:g.to.map(x=>num(x,2))}:null,picks:(g.pk||[]).map(let_).filter(Boolean),nc:num(g.nc,4),sp:sp?{k:own(INFO,sp[0])?sp[0]:'',val:num(sp[1]),n:num(sp[2]),risk:num(sp[3]),free:sp[4]}:null};
  if(mine(G.cur)&&N.seat>=0&&pl[N.seat])pl[N.seat].bot=false;
  cells=(s.o||[]).slice(0,48).map(c=>({p:num(c[0],47),ch:let_(c[1]),o:c[1]?1:0}));mode=['act','cons','vow','solve','pick','ask','toss','wait','spin'].includes(s.m)?s.m:'wait';busy=!!s.b;mood=[0,1,2].map(i=>nint(s.md?.[i],-1,1));
